@@ -8,13 +8,14 @@ import { useCard } from './cardContext.js';
 export function CardLink({ card, page = 0, children }) {
   const { open, has } = useCard();
   if (!has(card)) {
-    if (import.meta.env.DEV) console.warn(`A link to the card "${card}", which does not exist (src/cards/).`);
+    if (import.meta.env.DEV) console.warn(`A link to the card "${card}", which does not exist, or has no pages (src/library/).`);
     return children;
   }
   return (
     <button
       type="button"
       className="card-link"
+      data-card={card}
       onKeyDown={(e) => {
         if ([' ', 'Enter'].includes(e.key)) e.stopPropagation();
       }}

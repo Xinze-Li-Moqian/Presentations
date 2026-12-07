@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CARDS as LIBRARY } from '../cards/index.js';
+import { CARDS as LIBRARY } from '../library/index.js';
+import { usedInWalks } from '../library/usage.js';
 import { BLOCKS, Block, Rich } from './Blocks.jsx';
 import { CardContext, useCard } from './cardContext.js';
 import { CardLink } from './CardLink.jsx';
+import { IconButton } from './Icon.jsx';
+import { Sources, UsedIn } from './Term.jsx';
 import './card.css';
 
 export { CardLink, useCard };
@@ -14,7 +17,8 @@ export { CardLink, useCard };
  * the keys: Right / Down / Space / Enter turn to the next page, Left / Up / Backspace to the one before, and
  * either one past the end closes it; Escape closes it, and so does a click outside it.
  *
- * Writing a card: add a file to src/cards/ (its name is the card's name), exporting
+ * Writing a card: give an entry of the library (src/library/, its rules in LIBRARY.md) its pages; the file name is
+ * the card's name. As Card.jsx receives it, an entry is
  *
  *   export default {
  *     kicker: 'Background',                         // optional, over the title
@@ -109,6 +113,10 @@ function Card({ id, card, page, onPage, onClose, onZoom }) {
   const dialog = useRef(null);
   const box = useRef(null);
   const fit = useRef(null);
+  const [shown, setShown] = useState(null); // the panel open under the head: 'sources' or 'used-in'
+  const toggle = (name) => setShown((now) => (now === name ? null : name));
+  const used = usedInWalks(id);
+  const refs = card.refs ?? [];
 
   useLayoutEffect(() => {
     const trigger = document.activeElement;
@@ -148,14 +156,14 @@ function Card({ id, card, page, onPage, onClose, onZoom }) {
     fitPage();
     const watch = new ResizeObserver(fitPage);
     watch.observe(box.current);
-    if (Content) watch.observe(fit.current);
+    watch.observe(fit.current); // a fold opened on the page: shrunk again
     document.fonts?.ready.then(fitPage);
     return () => watch.disconnect();
   }, [id, page, Content]);
 
   return (
     <div className="card-back" onClick={onClose}>
-      <div ref={dialog} className="card" role="dialog" aria-modal="true" aria-label={card.title} tabIndex={-1} onClick={(e) => e.stopPropagation()} onKeyDown={keepDialogKeys}>
+      <div ref={dialog} className="card" data-kind={card.kind} role="dialog" aria-modal="true" aria-label={card.title} tabIndex={-1} onClick={(e) => e.stopPropagation()} onKeyDown={keepDialogKeys}>
         <div className="card-head">
           {card.kicker && <span className="card-kicker">{card.kicker}</span>}
           <b>{card.title}</b>
@@ -166,10 +174,18 @@ function Card({ id, card, page, onPage, onClose, onZoom }) {
               ))}
             </div>
           )}
-          <button type="button" className="card-close" onClick={onClose} aria-label="Close">
-            ×
-          </button>
+          <span className="card-actions">
+            {refs.length > 0 && (
+              <IconButton icon="sources" count={refs.length} label={refs.length === 1 ? 'Source' : `Sources (${refs.length})`} expanded={shown === 'sources'} onClick={() => toggle('sources')} />
+            )}
+            {used.length > 0 && (
+              <IconButton icon="used-in" count={used.length} label={`Used in ${used.length} ${used.length === 1 ? 'place' : 'places'}`} expanded={shown === 'used-in'} onClick={() => toggle('used-in')} />
+            )}
+            <IconButton icon="close" label="Close" className="card-close" onClick={onClose} />
+          </span>
         </div>
+        {shown === 'sources' && <Sources refs={refs} className="card-panel" />}
+        {shown === 'used-in' && <UsedIn id={id} used={used} className="card-panel" />}
         <div ref={box} key={page} className="card-page">
           <div ref={fit}>
             {slide.title && (

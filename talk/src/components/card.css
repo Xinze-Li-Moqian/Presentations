@@ -85,7 +85,12 @@
 
 .card-head b {
   font-size: 18px;
-  color: #fafafa;
+  color: color-mix(in srgb, var(--tone, #fafafa) 45%, #fafafa);
+}
+
+/* the frame takes the tone of the entry's kind (icons.css), faintly */
+.card[data-kind] {
+  border-color: color-mix(in srgb, var(--tone) 45%, #3a3a3a);
 }
 
 .card-dots {
@@ -109,21 +114,40 @@
   background: #c8323f;
 }
 
-.card-close {
-  width: 30px;
-  height: 30px;
+/* the actions of the card, after its dots: its sources, where it is used, and close, a little apart */
+.card-actions {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
   margin-left: auto;
-  border: 1px solid #333333;
-  border-radius: 2px;
-  background: transparent;
-  color: #f2f2f2;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
 }
 
-.card-dots + .card-close {
-  margin-left: 10px;
+.card-dots + .card-actions {
+  margin-left: 12px;
+}
+
+.card-actions .card-close {
+  margin-left: 8px;
+}
+
+/* a panel the icons open: under the head, at its right, over the page; a long list scrolls by itself */
+.card-panel {
+  position: absolute;
+  z-index: 3;
+  top: 58px;
+  right: 18px;
+  width: min(440px, calc(100% - 36px));
+  max-height: 46%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 14px 10px;
+  border: 1px solid color-mix(in srgb, var(--tone) 55%, #333333);
+  border-radius: 4px;
+  background: #121212;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 55%);
+  font-size: 14px;
 }
 
 /* ---------- page ---------- */

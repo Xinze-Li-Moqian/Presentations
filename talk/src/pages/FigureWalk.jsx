@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Block, Formula, Rich } from '../components/Blocks.jsx';
 import { CardProvider, useCard } from '../components/Card.jsx';
+import { landing } from '../components/landing.js';
 import { TermSpot } from '../components/Term.jsx';
-import { TERMS } from '../terms/index.js';
+import { TERMS } from '../library/index.js';
 import { HEIGHT, Stage, WIDTH } from '../site/Stage.jsx';
 import REGIONS from '../figures/dark/regions.json';
 
@@ -23,7 +24,7 @@ import REGIONS from '../figures/dark/regions.json';
 //   detail   { fig, mark, tone }: the figure that opens under the main one, and the modules of it to light;
 //            or { math: [{ label, tex, wide }] }: formulas that open there instead, two to a row (a wide one alone)
 // A block of the panel can also be { math } (TeX).
-// A link in the text, [words](card:id), opens a card of src/cards/ over the page (components/Card.jsx); CARDS
+// A link in the text, [words](card:id), opens the card of an entry of src/library/ over the page (components/Card.jsx); CARDS
 // (optional) adds cards that only this walk uses.
 // A mark can also name a line of a figure (its `paths` in regions.json), which is lit along its length.
 // The arrows of a figure (its `arrows` in regions.json, found by scripts/figures.py) light up by themselves
@@ -196,6 +197,34 @@ export function FigureWalk({ content, route, title, start = 0, onLeave }) {
   useEffect(() => {
     document.fonts?.ready.then(() => setFontsReady(true));
   }, []);
+  // A link to another stop of this walk (a "Used in" line, say) changes the address: go there.
+  useEffect(() => {
+    const onHash = () => {
+      const m = window.location.hash.match(/^#\/(.+)\/(\d+)$/);
+      if (m && `#/${m[1]}` === route) setIndex(Math.min(Math.max(Number(m[2]) - 1, 0), LAST));
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [route, LAST]);
+  // Arrived from a "Used in" line: mark the place on this stop that names the entry, for a moment.
+  const land = useCallback(() => {
+    if (!landing.id) return;
+    const id = landing.id;
+    landing.id = null;
+    const at = panelRef.current?.querySelector(`[data-term="${id}"], [data-card="${id}"]`);
+    if (!at) return;
+    at.classList.remove('landed');
+    void at.offsetWidth; // restart the mark if it is already there
+    at.classList.add('landed');
+    setTimeout(() => at.classList.remove('landed'), 2600);
+  }, []);
+  useEffect(() => {
+    if (boxes) land();
+  }, [index, boxes, land]);
+  useEffect(() => {
+    window.addEventListener('walk-land', land);
+    return () => window.removeEventListener('walk-land', land);
+  }, [land]);
   const stop = STOPS[index];
   const detail = stop.detail?.fig ? FIGURES[stop.detail.fig] : null;
   const formulas = stop.detail?.math ?? null;

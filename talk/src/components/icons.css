@@ -1,0 +1,155 @@
+/* The one place that sets how icons look (Icon.jsx), after free-boundary-min-max (main). */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.16em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A disclosure points right when closed and down when open. */
+.icon-disclosure {
+  width: 0.8em;
+  height: 0.8em;
+  vertical-align: -0.05em;
+  transition: transform 0.15s ease;
+}
+
+[aria-expanded='true'] > .icon-disclosure,
+details[open] > summary .icon-disclosure {
+  transform: rotate(90deg);
+}
+
+/* An icon button: grey and visible at rest, brighter on hover and focus, never a filled box. */
+.icon-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  min-width: 1.9rem;
+  min-height: 1.9rem;
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #a3a3a3;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-button .icon {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.icon-button:is(:hover, :focus-visible),
+.icon-button[aria-expanded='true'] {
+  color: #f2f2f2;
+}
+
+.icon-button:focus-visible {
+  outline: 1px solid var(--tone, #e1a9b4);
+  outline-offset: 1px;
+}
+
+.icon-count {
+  font-size: 0.88rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* The tip names the control, on hover and on keyboard focus alike. */
+.icon-button[data-tip]:is(:hover, :focus-visible)::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 5px);
+  right: 0;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #342c2e;
+  border-radius: 3px;
+  background: #080708;
+  color: #dcd5d1;
+  font: 0.78rem/1.3 var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Every fold draws the same arrow before its label; the browser's own marker is off. */
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Each kind of entry has its tone (src/library/, LIBRARY.md): the frame and the title of its window and its card
+   take it. */
+[data-kind] {
+  --tone: #ca929b;
+}
+[data-kind='Concept'] {
+  --tone: #ca929b;
+}
+[data-kind='Metric'] {
+  --tone: #d68875;
+}
+[data-kind='Method'] {
+  --tone: #bd7383;
+}
+[data-kind='Model'] {
+  --tone: #d55978;
+}
+[data-kind='Dataset'] {
+  --tone: #bb936f;
+}
+[data-kind='Institution'] {
+  --tone: #ac8196;
+}
+[data-kind='Rule'] {
+  --tone: #80dca9;
+}
+[data-kind='Walkthrough'] {
+  --tone: #e1a9b4;
+}
+
+/* Where a "Used in" line lands: the words on the stop that name the entry, marked for a moment (FigureWalk.jsx) */
+.landed {
+  border-radius: 3px;
+  animation: landed 2.6s ease-out both;
+}
+
+@keyframes landed {
+  0%,
+  45% {
+    background: rgb(198 255 0 / 26%);
+    box-shadow: 0 0 0 3px rgb(198 255 0 / 26%);
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+[data-kind='Paper'] {
+  --tone: #e9cf9b;
+}
+[data-kind='Organization'] {
+  --tone: #a9cbbc;
+}
+[data-kind='Topic'] {
+  --tone: #c6ff00;
+}
+[data-kind='Slide'] {
+  --tone: #c8323f;
+}
+[data-kind='Reference'] {
+  --tone: #8a8a8a;
+}

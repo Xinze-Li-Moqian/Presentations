@@ -48,18 +48,59 @@
 }
 
 .site-talks {
-  margin: 0;
-  padding-inline-start: 28px;
-  list-style-type: disc;
+  margin: 0 0 24px;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
 }
 
-.site-talks > li::marker {
-  color: var(--accent);
-  font-size: 1.3em;
+.site-talks > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
 }
 
-.site-talks > li + li {
-  margin-top: 30px;
+.site-open {
+  padding: 9px 16px;
+  border-radius: 4px;
+  background: var(--crimson);
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-open:hover {
+  background: var(--accent);
+}
+
+.site-talks details {
+  grid-column: 1 / -1;
+}
+
+.site-talks summary,
+.site-index-link {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.site-talks summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.site-index-link {
+  text-underline-offset: 0.17em;
+}
+
+@media (max-width: 600px) {
+  .site-talks > li {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 12px;
+  }
 }
 
 .site-talks h2 {
@@ -83,12 +124,12 @@
 }
 
 .site-date {
-  margin: 4px 0 8px;
+  margin: 0 0 5px;
 }
 
 .site-summary {
   max-width: 78ch;
-  margin: 0 0 16px;
+  margin: 12px 0 16px;
   font-size: 18px;
   line-height: 1.4;
 }

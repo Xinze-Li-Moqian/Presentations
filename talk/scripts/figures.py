@@ -30,6 +30,7 @@ OUT = HERE.parent / 'src' / 'figures' / 'dark'
 R1 = PAPERS / 'Trading-R1_2509.11420v1' / 'source' / 'figures'
 TA = PAPERS / 'TradingAgents_2412.20138v7' / 'source' / 'figures'
 FH = PAPERS / 'FinanceHarness_2607.27853v2' / 'source' / 'figures'
+FW = ROOT / 'financial-world-model' / 'papers' / 'Towards-Financial-World-Modeling_2610.09048v2' / 'source' / 'figures'
 HF = ROOT / 'crypto-factor-dsl' / 'papers' / 'From-Hypotheses-to-Factors_2604.26747v1' / 'source' / 'figures'
 
 FIGURES = {
@@ -57,6 +58,18 @@ FIGURES = {
     'hypotheses-fig1-agentic-ai': HF / 'agentAI.png',
     'hypotheses-fig2-quintile-backtest': HF / 'signal_backtest_equal.png',
     'hypotheses-fig3-fee-sensitivity': HF / 'fee_comparison_equal.png',
+    'worldmodel-fig1-overview': FW / 'hero_figure_no_latent.pdf',
+    'worldmodel-fig2-regimes': FW / 'full_data_multihead_highlighted.pdf',
+    'worldmodel-fig3-augmentations': FW / 'lejepa_augmentations.pdf',
+    'worldmodel-fig4-probe-size': FW / 'probe_fit_breadth.pdf',
+    'worldmodel-fig5-variance': FW / 'variance_decomp_boxes_floor.pdf',
+    'worldmodel-fig6-scaling': FW / 'supervised_scaling.pdf',
+    'worldmodel-fig7-decay': FW / 'forward_eval_v2_decay.pdf',
+    'worldmodel-organization-tasks': FW / 'fixed_panel_metric_diagram_clean.pdf',
+    'worldmodel-factor-tasks': FW / 'factor_diagram_clean.pdf',
+    'worldmodel-fig8-summary': FW / 'task_rank_corr.pdf',
+    'worldmodel-fig8b-frontier': FW / 'task_rank_corr_split_org.pdf',
+    'worldmodel-efq': FW / 'efq_curve.pdf',
 }
 
 # The modules a page can light up, per figure: [x0, y0, x1, y1] read off the figure drawn 2000 units wide.
@@ -431,8 +444,8 @@ F_ARROWS = [
 ]
 
 
-def framework():
-    W, H = 1000, 470
+def framework(name=FRAMEWORK, F_BOXES=F_BOXES, F_GROUPS=F_GROUPS, F_ARROWS=F_ARROWS, W=1000, H=470):
+    """A figure we draw from the text of a paper that has none of its method: boxes, groups and arrows."""
     font = 'font-family="Manuscript CM, Times New Roman, serif"'
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}pt" height="{H}pt" viewBox="0 0 {W} {H}">', FONT_FACES]
     for x0, y0, x1, y1, label in F_GROUPS.values():
@@ -477,8 +490,46 @@ def framework():
     for rid, (x0, y0, x1, y1, _) in F_GROUPS.items():
         regions[rid] = [x0, y0, x1 - x0, y1 - y0]
     out.append('</svg>')
-    (OUT / f'{FRAMEWORK}.svg').write_text('\n'.join(out))
+    (OUT / f'{name}.svg').write_text('\n'.join(out))
     return {'size': [W, H], 'regions': regions, 'arrows': arrows}
+
+
+# Talk 3: Towards Financial World Modeling. The paper's Figure 1 is a figure of results, so the pipeline is
+# drawn from Sections 3 and 4 and Appendices A and B.
+WORLD = 'worldmodel-pipeline'
+W_BOXES = {
+    'market1t': (30, 55, 190, 125, 'Market-1T', '1 Hz, 11 features, U.S. equities 2008 to 2025', 'navy'),
+    'universe': (225, 55, 385, 125, 'Monthly universe', 'from the month before: price, liquidity, activity', 'dark'),
+    'view': (420, 55, 580, 125, 'A view', 'one stock, one stretch of a day, as tokens', 'dark'),
+    'encoder': (615, 55, 775, 125, 'Encoder', 'a ViT-S, for all but the TSFMs', 'olive'),
+    'embedding': (810, 55, 970, 125, 'Embedding', '384 numbers: the state', 'navy'),
+    'protocol': (30, 190, 370, 255, 'Protocol', '32 test months over 2008 to 2025, each trained on the six months before it; tuned on five other months', 'dark'),
+    'supervised': (415, 190, 545, 255, 'Supervised', '4: return, vol, spread, all three', 'olive'),
+    'ssl': (560, 190, 700, 255, 'Self-supervised', '14: LeJEPA with 5 augmentations, 9 others', 'olive'),
+    'tsfm': (715, 190, 845, 255, 'Frozen TSFMs', 'Chronos-2, Kronos, TimesFM 3.0', 'dark'),
+    'random': (860, 190, 970, 255, 'Random ViT', 'never trained: the floor', 'dark'),
+    'probe': (30, 360, 230, 430, 'Ridge probe', 'on the final token: return, vol, spread, 15 min on', 'green'),
+    'ic': (270, 360, 470, 430, 'Rank IC', 'per decision time, averaged per month', 'green'),
+    'sharpe': (510, 360, 730, 430, 'IC and Sharpe', '2,448 ways to trade one forecast', 'dark'),
+    'latent': (770, 360, 970, 430, 'Latent structure', 'mean-pooled: rank, organization, factors', 'teal'),
+}
+W_GROUPS = {
+    'input': (12, 35, 595, 140, 'From the tape to a view'),
+    'training': (400, 175, 982, 270, 'How the encoder is trained: one of'),
+    'evaluation': (12, 335, 988, 455, 'Evaluation'),
+}
+W_ARROWS = [
+    ([(190, 90), (225, 90)], '', None, False),
+    ([(385, 90), (420, 90)], '', None, False),
+    ([(580, 90), (615, 90)], '', None, False),
+    ([(775, 90), (810, 90)], '', None, False),
+    ([(695, 175), (695, 125)], '', None, False),
+    ([(370, 222), (400, 222)], '', None, True),
+    ([(970, 90), (992, 90), (992, 305), (130, 305), (130, 360)], 'what it can predict', (150, 298), False),
+    ([(992, 305), (870, 305), (870, 360)], 'how it is organized', (735, 298), False),
+    ([(230, 395), (270, 395)], '', None, False),
+    ([(470, 395), (510, 395)], '', None, False),
+]
 
 
 def main():
@@ -512,6 +563,8 @@ def main():
         for name, info in listing.items()
     }
     regions[FRAMEWORK] = framework()
+    regions[WORLD] = framework(WORLD, W_BOXES, W_GROUPS, W_ARROWS)
+    print(f'{WORLD}: src/figures/dark/{WORLD}.svg  drawn from the text of the paper')
     print(f'{FRAMEWORK}: src/figures/dark/{FRAMEWORK}.svg  drawn from the text of the paper')
     regions[JOINED] = join('trading-r1-fig2a-thesis-sampling', 'trading-r1-fig2b-reasoning-distillation', regions)
     print(f'{JOINED}: src/figures/dark/{JOINED}.svg  {regions[JOINED]["size"]}  (2a over 2b)')

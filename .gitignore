@@ -4,6 +4,7 @@ dist/
 .DS_Store
 Claude outputs/
 # the papers themselves (from arXiv), kept locally for scripts/figures.py
-papers/
+/papers/
 tauric-research/papers/
 crypto-factor-dsl/papers/
+financial-world-model/papers/

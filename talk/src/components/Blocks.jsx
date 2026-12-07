@@ -2,13 +2,15 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import katex from 'katex';
 import { Code } from '../deck/Code.jsx';
 import { CardLink } from './CardLink.jsx';
-import { TermLink, TermSpot } from './Term.jsx';
+import { Fold, TermLink, TermSpot } from './Term.jsx';
+import { CITED } from '../library/index.js';
 import pythonLogo from '../figures/python-logo.svg';
 import langgraphLogo from '../figures/langgraph-logo.svg';
 
 // What a panel or a card says, as a list of blocks:
 //   { h } a small heading      { p } a paragraph       { ul } a list        { flag } our remark, in red
 //   { math } TeX               { code, lang }          { fig, ratio, alt } a picture (a click enlarges it)
+//   { fold: 'Note', blocks } blocks folded under a label, drawn once opened: what is not the point of the page
 //   in a { code } of lang 'text' (a report, a turn of a debate), ++words++ are lit as a fact taken from a report
 //     and ==words== as what the writer says of another agent, or concludes: the places the notes beside it point at
 //   { fig, ..., spots: { view: [w, h], items: [{ box | path, title, text }] } } a picture whose parts explain
@@ -18,7 +20,7 @@ import langgraphLogo from '../figures/langgraph-logo.svg';
 // $dollars$ inline TeX, and [words](card:id) is a link that opens a card (components/Card.jsx), [words](card:id#3)
 // one at its third page; **words** are the point of a sentence, set bold and bright; [words](term:id) is a term, which explains itself in a small window when pointed at
 // (components/Term.jsx).
-export const BLOCKS = ['h', 'p', 'flag', 'math', 'ul', 'code', 'fig', 'table', 'tech'];
+export const BLOCKS = ['h', 'p', 'flag', 'math', 'ul', 'code', 'fig', 'table', 'tech', 'fold'];
 
 /** A formula in TeX, typeset. */
 export function Formula({ tex, className = 'fw-math' }) {
@@ -30,28 +32,17 @@ function InlineMath({ tex }) {
   return <span dangerouslySetInnerHTML={{ __html: katex.renderToString(tex, { throwOnError: false }) }} />;
 }
 
-// Papers cited in the text, linked to their arXiv page: an arXiv number anywhere, and these names as they
-// appear in the sources.
+// Papers cited in the text, linked: an arXiv number anywhere, and the names that the references of the library
+// (src/library/references/) say they are cited by.
 const ARXIV = /arXiv:(\d{4}\.\d{4,5})/;
-const CITED = {
-  'TradingAgents (2024)': '2412.20138',
-  'Trading-R1 (2025)': '2509.11420',
-  'FinanceHarness (2026)': '2607.27853',
-  'From Hypotheses to Factors (2026)': '2604.26747',
-  'FutureX (2025)': '2508.11987',
-  'DeepSeekMath (2024)': '2402.03300',
-  'LoRA (2021)': '2106.09685',
-  'Schulman et al. (2017)': '1707.06347',
-  'Schulman et al. (2016)': '1506.02438',
-  'Ouyang et al. (2022)': '2203.02155',
-};
 const escape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const CITE = new RegExp(`(${['arXiv:\\d{4}\\.\\d{4,5}', ...Object.keys(CITED).map(escape)].join('|')})`); // one group only, for split
 
 function Cite({ text }) {
-  const id = text.match(ARXIV)?.[1] ?? CITED[text];
+  const arxiv = text.match(ARXIV)?.[1];
+  const href = arxiv ? `https://arxiv.org/abs/${arxiv}` : CITED[text];
   return (
-    <a className="cite" href={`https://arxiv.org/abs/${id}`} target="_blank" rel="noreferrer" onClick={(e) => e.currentTarget.blur()}>
+    <a className="cite" href={href} target="_blank" rel="noreferrer" onClick={(e) => e.currentTarget.blur()}>
       {text}
     </a>
   );
@@ -64,9 +55,9 @@ const cite = (text, key) =>
     return i % 2 ? <Cite key={`${key}-c${i}`} text={bit} /> : bit;
   });
 
-const LINK = /\[([^\]]+)\]\((card|term):([\w-]+)(?:#(\d+))?\)/g;
+const LINK = /\[([^\]]+)\]\((?:(card|term):([\w-]+)(?:#(\d+))?|(https?:\/\/[^)\s]+))\)/g;
 
-/** Text with `code` between backticks, [links](card:id) to cards and [terms](term:id). */
+/** Text with `code` between backticks, [links](card:id) to cards, [terms](term:id) and [pages](https://...) elsewhere. */
 export function Rich({ text }) {
   // **the point of the sentence**, which can hold code, TeX and links of its own
   if (text.includes('**')) {
@@ -92,7 +83,11 @@ export function Rich({ text }) {
   for (const m of text.matchAll(LINK)) {
     out.push(...code(text.slice(last, m.index), `t${last}`));
     out.push(
-      m[2] === 'term' ? (
+      m[5] ? (
+        <a key={`l${m.index}`} className="cite" href={m[5]} target="_blank" rel="noreferrer" onClick={(e) => e.currentTarget.blur()}>
+          {m[1]}
+        </a>
+      ) : m[2] === 'term' ? (
         <TermLink key={`l${m.index}`} term={m[3]} Rich={Rich}>
           {m[1]}
         </TermLink>
@@ -183,6 +178,15 @@ export function Block({ block, onZoom }) {
       <pre>
         <Code className={`language-${block.lang ?? 'python'}`}>{block.code}</Code>
       </pre>
+    );
+  }
+  if (block.fold) {
+    return (
+      <Fold label={block.fold}>
+        {block.blocks.map((b, i) => (
+          <Block key={i} block={b} onZoom={onZoom} />
+        ))}
+      </Fold>
     );
   }
   if (block.fig && block.spots) return <Spots block={block} onZoom={onZoom} />;

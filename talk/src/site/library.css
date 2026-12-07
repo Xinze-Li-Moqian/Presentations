@@ -1,0 +1,578 @@
+/* The index as a table of everything (pages/Home.jsx): the views, the search, the facets and the rows. The tones of
+   the kinds are those of the windows and the cards (components/icons.css). */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the page: a card opens over the window, wherever the page has scrolled to */
+.site-library {
+  max-width: 1240px;
+}
+
+.site-library .card-back {
+  position: fixed;
+  z-index: 50;
+}
+
+/* ---------- the bar: views, then search ---------- */
+.lib-bar {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin: -8px 0 28px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.lib-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.lib-views button {
+  padding: 5px 12px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.lib-views button:hover {
+  color: var(--strong);
+}
+
+.lib-views button.on {
+  border-color: var(--crimson);
+  background: var(--crimson);
+  color: #ffffff;
+}
+
+.lib-search {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 420px;
+  margin-left: auto;
+}
+
+.lib-search input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 34px 7px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--strong);
+  font: inherit;
+  font-size: 16px;
+}
+
+.lib-search input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.lib-search kbd {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  padding: 0 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  color: var(--muted);
+  font: 12px var(--mono);
+  transform: translateY(-50%);
+}
+
+.lib-search input:focus + kbd,
+.lib-search input:not(:placeholder-shown) + kbd {
+  display: none;
+}
+
+/* ---------- headings, counts, empty ---------- */
+.lib-group + .lib-group {
+  margin-top: 40px;
+}
+
+.lib-h {
+  margin: 0 0 12px;
+  color: var(--strong);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.lib-h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.lib-count {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
+}
+
+.lib-empty {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.lib-short {
+  margin: -4px 0 12px;
+  color: #c4c4c4;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* ---------- a name, its dot, its chips ---------- */
+.lib-name {
+  color: var(--body);
+}
+
+a.lib-name {
+  text-decoration: underline 1px var(--line-strong);
+  text-underline-offset: 0.15em;
+}
+
+.lib-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--tone, #8a8a8a);
+  vertical-align: 0.08em;
+}
+
+.lib-dot[data-kind='Topic'] {
+  border-radius: 1px;
+}
+
+.lib-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.lib-sub-inline {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.lib-chip {
+  margin: 2px 4px 2px 0;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  color: #bdbdbd;
+  font: inherit;
+  font-size: 12.5px;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lib-chip:hover {
+  border-color: var(--line-strong);
+  color: var(--strong);
+}
+
+.lib-chip.on {
+  border-color: var(--accent);
+  color: var(--strong);
+}
+
+.lib-chip[data-f='talk'] {
+  border-color: #4a2026;
+  color: #e7a7ae;
+}
+
+.lib-more {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.lib-go {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lib-go:hover {
+  color: var(--strong);
+}
+
+.lib-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.lib-papers {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.lib-papers li + li {
+  margin-top: 4px;
+}
+
+.lib-year {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- a table of rows ---------- */
+.lib-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15.5px;
+}
+
+.lib-table th {
+  padding: 6px 10px 6px 0;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.lib-table td {
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  line-height: 1.35;
+}
+
+.lib-table td:first-child {
+  width: 1%;
+}
+
+.lib-table tbody tr:hover {
+  background: #0b0b0b;
+}
+
+.lib-talks {
+  white-space: nowrap;
+}
+
+/* ---------- cards of a group (topics, organizations) ---------- */
+.lib-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+}
+
+.lib-card {
+  padding: 14px 16px 12px;
+  border: 1px solid var(--line);
+  border-top: 2px solid color-mix(in srgb, var(--tone, #444444) 60%, transparent);
+  border-radius: 3px;
+  background: var(--panel);
+}
+
+.lib-kindrow {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px;
+  padding: 5px 0;
+  border-top: 1px solid #1d1d1d;
+}
+
+.lib-kindname {
+  padding-top: 2px;
+  color: var(--muted);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- years ---------- */
+.lib-yearrow {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 18px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.lib-yearhead {
+  margin: 0;
+}
+
+.lib-yearhead .lib-chip {
+  padding: 2px 10px;
+  border-color: var(--line-strong);
+  color: var(--strong);
+  font-size: 17px;
+}
+
+/* ---------- everything: facets beside rows ---------- */
+.lib-everything {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.lib-facets {
+  position: sticky;
+  top: 72px;
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.lib-facet + .lib-facet {
+  margin-top: 18px;
+}
+
+.lib-facet h3 {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lib-facet ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lib-facet button {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: #c9c9c9;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lib-facet button:hover {
+  background: #121212;
+  color: var(--strong);
+}
+
+.lib-facet button.on {
+  background: var(--accent-soft);
+  color: var(--strong);
+}
+
+.lib-fname {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lib-n {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.lib-status {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.lib-clear {
+  margin-left: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lib-results {
+  min-width: 0;
+}
+
+@media (max-width: 800px) {
+  .lib-everything {
+    grid-template-columns: 1fr;
+  }
+  .lib-facets {
+    position: static;
+    max-height: none;
+  }
+}
+
+/* names in the views: their windows open as anywhere, but the underline stays quiet in a list of many */
+.site-library .lib-view .term {
+  text-decoration-color: #4a4a4a;
+}
+
+.site-library .lib-view .term:hover,
+.site-library .lib-view .term.open {
+  text-decoration-color: var(--accent);
+}
+
+/* ---------- cards that fold to their head (topics, organizations) ---------- */
+.lib-foldbar {
+  display: flex;
+  gap: 14px;
+  margin: -12px 0 12px;
+}
+
+.lib-foldbar button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.lib-foldbar button:hover {
+  color: var(--strong);
+}
+
+.lib-fold {
+  align-self: start;
+  padding: 0;
+}
+
+.lib-fold-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+}
+
+.lib-fold-head > button {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+  padding: 11px 0 11px 14px;
+  border: 0;
+  background: none;
+  color: var(--strong);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lib-fold-head > button:hover .lib-fold-title {
+  text-decoration: underline 1px var(--line-strong);
+  text-underline-offset: 0.15em;
+}
+
+.lib-fold-head .icon-disclosure {
+  flex: none;
+  align-self: center;
+  color: var(--tone, var(--muted));
+}
+
+.lib-fold-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* what is inside, without opening: papers, entries, slides */
+.lib-kindcounts {
+  margin-left: auto;
+  padding-left: 10px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+.lib-fold-aside {
+  flex: none;
+}
+
+.lib-fold-body {
+  padding: 0 16px 12px;
+  border-top: 1px solid #1d1d1d;
+}
+
+.lib-fold-body > .lib-short {
+  margin: 10px 0 10px;
+}
+
+/* a search on: said above every view, with a way out, so that a view filtered by it is not taken for empty */
+.lib-searching {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: -14px 0 18px;
+  padding: 7px 12px;
+  border-left: 2px solid var(--accent);
+  background: #120a0b;
+  color: #d6d6d6;
+  font-size: 14.5px;
+}
+
+.lib-searching button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lib-searching button:hover {
+  color: var(--strong);
+}
+
+.site-library .lib-view > .lib-foldbar:first-child {
+  margin-top: 0;
+}

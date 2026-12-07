@@ -19,8 +19,12 @@
 
 .term-pop {
   visibility: hidden; /* until it has been measured and placed */
-  padding: 12px 15px 13px;
-  border: 1px solid #3a3a3a;
+  width: 340px;
+  max-height: 70%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 10px 13px 15px;
+  border: 1px solid color-mix(in srgb, var(--tone, #3a3a3a) 60%, #3a3a3a);
   border-radius: 4px;
   background: #161616;
   box-shadow: 0 10px 34px rgb(0 0 0 / 65%);
@@ -40,9 +44,14 @@
   animation: term-in 0.14s ease both;
 }
 
-/* a pinned window: it stays while the mouse is elsewhere */
+/* a pinned window: it stays while the mouse is elsewhere; its frame is the full tone of its kind */
 .term-pop.pinned {
-  border-color: #d99a5b;
+  border-color: var(--tone, #d99a5b);
+}
+
+/* a window with its code open is as wide as 80 characters */
+.term-pop:has(.fold[open] pre) {
+  width: 640px;
 }
 
 @keyframes term-in {
@@ -52,13 +61,46 @@
   }
 }
 
+/* one row: the title, then the icons (Icon.jsx) */
+.term-pop .term-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
 .term-pop .term-title {
-  display: block;
-  margin-bottom: 5px;
+  flex: 1;
+  min-width: 0;
+  padding-top: 5px;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #c8323f;
+  color: color-mix(in srgb, var(--tone, #c8323f) 78%, #ffffff);
+}
+
+.term-pop .term-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin: -1px -4px 0 0;
+  font-size: 13px;
+}
+
+.term-pop .term-close {
+  margin-left: 4px;
+}
+
+.term-pop p {
+  padding-right: 5px;
+}
+
+/* a panel the icons open, under the title row */
+.term-panel {
+  margin: 2px 5px 10px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #2c2c2c;
+  font-size: 13px;
 }
 
 .term-pop p {
@@ -178,4 +220,90 @@
 
 .term-spot.line.pinned {
   stroke: rgb(217 154 91 / 45%);
+}
+
+
+/* ---------- shared by windows and cards: where an entry is used, its sources, and folds ---------- */
+
+/* Used in: plain lines, a size smaller and a little dimmer, the talk first; about six show, then it scrolls */
+.used-in-list,
+.sources-list {
+  max-height: 13em;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.used-in-entry {
+  display: flex;
+  gap: 0.6em;
+  align-items: baseline;
+  padding: 0.22em 0;
+  color: #cfcfcf;
+  text-decoration: none;
+  line-height: 1.35;
+}
+
+.used-in-entry:is(:hover, :focus-visible) {
+  color: #ffffff;
+}
+
+.used-in-walk {
+  flex: none;
+  min-width: 1.6em;
+  color: var(--tone, #a3a3a3);
+  font-variant-numeric: lining-nums;
+}
+
+/* Sources: the label, then the title, linked */
+.sources-list li {
+  padding: 0.25em 0;
+  line-height: 1.35;
+}
+
+.sources-label {
+  display: block;
+  color: #a3a3a3;
+  font-size: 0.9em;
+}
+
+.sources-list a {
+  color: #e6e6e6;
+  text-decoration: underline 1px #555555;
+  text-underline-offset: 0.14em;
+}
+
+.sources-list a:hover {
+  color: #ffffff;
+  text-decoration-color: var(--tone, #c8323f);
+}
+
+/* A fold: material that is not the entry's own text, drawn only once it is opened */
+.fold {
+  margin-top: 9px;
+  border-top: 1px solid #2c2c2c;
+}
+
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0 0.1rem;
+  color: #cfcfcf;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.fold > summary:hover {
+  color: #ffffff;
+}
+
+.fold > summary .icon-disclosure {
+  color: var(--tone, #c8323f);
+}
+
+.fold-body {
+  padding-top: 0.3rem;
 }

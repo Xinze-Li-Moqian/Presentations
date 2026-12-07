@@ -43,8 +43,8 @@ export const STOPS = [
       ],
       [
         { h: 'Approach' },
-        { p: 'Factor discovery as sequential hypothesis search: the agent proposes falsifiable hypotheses as recipes in a constrained factor DSL, and a deterministic engine enforces fixed data splits, selection gates, transaction costs, and portfolio tests.' },
-        { p: 'A ridge-combined portfolio trained on 2020–2022 earns 44.55% a year with a Sharpe ratio of 1.55 in 2024–2026, out of sample, after a 5 basis point one-way cost.' },
+        { p: 'Factor discovery as sequential hypothesis search: the agent proposes falsifiable hypotheses as recipes in a constrained factor DSL, and a deterministic engine enforces fixed data splits, selection gates, [transaction costs](term:transaction-cost), and portfolio tests.' },
+        { p: 'A [ridge](term:ridge)-combined portfolio trained on 2020–2022 earns 44.55% a year with a [Sharpe ratio](term:sharpe) of 1.55 in 2024–2026, [out of sample](term:out-of-sample), after a 5 [basis point](term:basis-point) one-way cost.' },
       ],
     ],
     source: `${PAPER}, Abstract and Section 1`,
@@ -75,6 +75,29 @@ export const STOPS = [
 
   // ---------- Method ----------
   {
+    id: 'round',
+    chapter: 'Method',
+    title: 'One round, step by step',
+    layout: 'side',
+    mark: { data: ['trace'], sft: ['agent', 'hypothesis'], rft: ['engine', 'gate'], accent: ['mechanical', 'dsl'] },
+    blocks: [
+      { table: {
+        head: ['', 'Who', 'What'],
+        rows: [
+          ['1', 'Agent', 'Reads the trace: confirmed, rejected, near-threshold mechanisms.'],
+          ['2', 'Both', '[Mechanical variants](card:hf-candidates) of the best factors, and [hypotheses](card:hf-candidates#2) from the agent.'],
+          ['3', 'Agent', 'Writes each as a [DSL recipe](card:hf-dsl).'],
+          ['4', 'Engine', 'Computes scores and [metrics](card:hf-engine) on 2020–2022.'],
+          ['5', 'Engine', 'Applies the [gate](card:hf-engine#4), logs pass or fail.'],
+          ['6', 'Agent', 'Interprets, sums up the round, updates the [pools](card:hf-pools).'],
+          ['7', 'Engine', 'After the last round: [ridge and portfolios](card:hf-portfolio), out of sample.'],
+        ],
+      } },
+      { p: 'The whole round on one page: [who does what](card:hf-round), and [the entry a candidate leaves](card:hf-round#2) in the trace.' },
+    ],
+    source: `${PAPER}, Section 4.1`,
+  },
+  {
     id: 'formulation',
     chapter: 'Method',
     title: 'Sequential hypothesis search',
@@ -88,7 +111,7 @@ export const STOPS = [
         { label: 'What the engine returns for each candidate', tex: tex`m(c_{k,j}) = \big(\overline{\mathrm{IC}},\ t_{\mathrm{IC}},\ \mathrm{Sharpe}_{LS},\ \mathrm{coverage}\big)` },
       ],
     },
-    blocks: [{ p: 'C are the candidates so far, M their metrics, E the notes and decisions in the log. Each candidate is a falsifiable hypothesis, a rationale, a type, and a recipe.' }],
+    blocks: [{ p: 'C are the candidates so far, M their metrics ([IC](term:ic), its [t-statistic](term:t-statistic), [Sharpe](term:sharpe), coverage), E the notes and decisions in the log. Each candidate is a falsifiable hypothesis, a rationale, a type, and a recipe. [The symbols, one by one](card:hf-round#3).' }],
     source: `${PAPER}, Section 3`,
   },
   {
@@ -105,6 +128,7 @@ export const STOPS = [
         'After each round it writes interpretations and a round summary that sets the next direction.',
         'The trace is append-only: hypothesis, rationale, recipe, metrics, interpretation, and decision for every candidate.',
       ] },
+      { p: '[What one entry of the trace looks like](card:hf-round#2).' },
     ],
     source: `${PAPER}, Sections 1 and 4`,
   },
@@ -121,6 +145,7 @@ export const STOPS = [
       { p: 'Written by the agent, each with five fields: a name, a falsifiable hypothesis, a rationale, a type (exploratory or exploiting a confirmed mechanism), and an executable recipe.' },
       { h: 'Why both' },
       { p: 'Mechanical variants alone over-exploit early discoveries and produce near-duplicates; hypotheses alone drift into unconstrained exploration.' },
+      { p: 'In detail: [the three variants](card:hf-candidates), [the five fields](card:hf-candidates#2), [why both](card:hf-candidates#3).' },
     ],
     source: `${PAPER}, Sections 3 and 4`,
   },
@@ -137,7 +162,8 @@ export const STOPS = [
     },
     blocks: [
       { p: 'A recipe is a shallow expression tree over point-in-time daily variables: open, high, low, close, volume, market cap, returns, relative volume, realized volatility, price to moving average, high-low range, volume change.' },
-      { p: 'Operators: cross-sectional (rank, z-score), time-series (lag, rolling mean and std, difference), nonlinear (log, abs, clip), and linear combinations. No arbitrary code, no forward-looking columns.' },
+      { p: 'Operators: cross-sectional (rank, [z-score](term:z-score)), time-series (lag, rolling mean and std, difference), nonlinear (log, abs, clip), and linear combinations. No arbitrary code, no forward-looking columns ([look-ahead bias](term:look-ahead-bias)).' },
+      { p: '[The recipe as a tree](card:hf-dsl#2), [worked through on five tokens](card:hf-dsl#3), and [what the grammar refuses](card:hf-dsl#4).' },
     ],
     source: `${PAPER}, Section 4`,
   },
@@ -154,8 +180,9 @@ export const STOPS = [
       ],
     },
     blocks: [
-      { p: 'A candidate that passes goes to the hold pool; one that fails stays in the trace as negative evidence. The thresholds are fixed before the round.' },
-      { p: 'Validation results may be looked at, but they never change a pass or a fail. The pure out-of-sample period is kept for the very end.' },
+      { p: 'The [IC](term:ic) of each day, averaged over the training window, and its [t-statistic](term:t-statistic). A candidate that passes goes to the hold pool; one that fails stays in the trace as negative evidence. The thresholds are fixed before the round.' },
+      { p: 'Validation results may be looked at, but they never change a pass or a fail. The pure [out-of-sample](term:out-of-sample) period is kept for the very end.' },
+      { p: 'Step by step: [the timing](card:hf-engine), [one day of IC](card:hf-engine#2), [the four metrics](card:hf-engine#3), [the gate](card:hf-engine#4).' },
     ],
     source: `${PAPER}, Sections 3 and 4`,
   },
@@ -167,7 +194,7 @@ export const STOPS = [
     mark: { accent: ['config'], rft: ['gate', 'engine'] },
     blocks: [
       { h: 'Choice' },
-      { p: 'The agent never changes the evaluation rule within a search session. Time splits, gate thresholds, trading costs, and portfolio settings are fixed in a configuration file.' },
+      { p: 'The agent never changes the evaluation rule within a search session. Time splits, gate thresholds, [trading costs](term:transaction-cost), and portfolio settings are fixed in a configuration file.' },
       { h: 'Reason' },
       { ul: [
         'The agent cannot bend the protocol to let weak candidates pass.',
@@ -175,7 +202,7 @@ export const STOPS = [
       ] },
       { h: 'Trade-off' },
       { ul: [
-        'The agent still chooses what to test, and every candidate is tested on the same 2020–2022 window: the more candidates, the more chance that one passes by luck.',
+        'The agent still chooses what to test, and every candidate is tested on the same 2020–2022 window: the more candidates, the more chance that one passes by luck ([multiple testing](term:multiple-testing)).',
         'The paper reports 25 single factors but not how many candidates were tested in all.',
       ] },
     ],
@@ -189,7 +216,7 @@ export const STOPS = [
     mark: { rft: ['gate'], data: ['hold', 'good'] },
     blocks: [
       { p: 'Every candidate that passes the gate enters the hold pool. The agent then curates a smaller good pool by empirical strength, diversity of mechanism, and redundancy with factors already there.' },
-      { p: 'Without this step the final model would overweight whichever family happened to produce many near-duplicates.' },
+      { p: 'Without this step the final model would overweight whichever family happened to produce many near-duplicates: [the two pools](card:hf-pools), [the near-duplicates of Table 1](card:hf-pools#2).' },
     ],
     source: `${PAPER}, Section 4`,
   },
@@ -204,7 +231,9 @@ export const STOPS = [
         { label: 'Fit after the search, on the training window only', wide: true, tex: tex`\hat\beta = \arg\min_\beta \sum_{(i,t) \in \mathcal{T}_{\text{train}}} \big(r_{i,t+1:t+2} - S_{i,t}\,\beta\big)^2 + \lambda\,\lVert\beta\rVert_2^2` },
       ],
     },
-    blocks: [{ p: 'S is the matrix of good factors, each standardized across assets by date. The combined score sorts assets into quintiles: long the top, short the bottom, equal-weighted and market-cap-weighted, on training, validation, and pure out-of-sample periods.' }],
+    blocks: [{ p: 'S is the matrix of good factors, each standardized across assets by date. The combined score sorts assets into [quintiles](term:quintile-portfolio): [long the top, short the bottom](term:long-short), equal-weighted and market-cap-weighted, on training, validation, and pure out-of-sample periods.' },
+      { p: '[Why ridge](card:hf-portfolio), and [how a quintile portfolio is built](card:hf-portfolio#2).' },
+    ],
     source: `${PAPER}, Sections 3 to 5`,
   },
 
@@ -219,7 +248,7 @@ export const STOPS = [
       { ul: [
         'CoinMarketCap daily data, January 2020 to December 2025: prices, volumes, market capitalizations.',
         'Coins with fewer than 180 days of history, or with average daily volume below a threshold, are left out.',
-        'Selection on 2020–2022, validation on 2023, pure out-of-sample from 2024.',
+        'Selection on 2020–2022, validation on 2023, pure [out-of-sample](term:out-of-sample) from 2024.',
       ] },
       { flag: 'The threshold on volume is not given.' },
     ],
@@ -244,7 +273,7 @@ export const STOPS = [
     layout: 'side',
     mark: { data: ['good'] },
     blocks: [
-      { p: '25 single factors; the 9 best by pure out-of-sample Sharpe ratio:' },
+      { p: '25 single factors; the 9 best by pure out-of-sample [Sharpe ratio](term:sharpe):' },
       { table: {
         numeric: true,
         head: ['Factor', 'OOS Sharpe'],
@@ -271,7 +300,7 @@ export const STOPS = [
     mark: { accent: ['ridge', 'portfolio'] },
     detail: { fig: 'quintiles' },
     blocks: [
-      { p: 'Assets sorted into quintiles by the combined score, equal-weighted. The order of the quintiles holds; the long-short spread rises to about 2.2 times its start.' },
+      { p: 'Assets sorted into [quintiles](term:quintile-portfolio) by the combined score, equal-weighted. The order of the quintiles holds; the [long-short](term:long-short) spread rises to about 2.2 times its start.' },
       { flag: 'The text says the top quintile more than doubles the market. In this figure and in Table 2 every quintile loses money (the top one −10.4% a year): the gain comes from the spread.' },
     ],
     source: `Figure 2 and Table 2 of ${PAPER}`,
@@ -286,7 +315,7 @@ export const STOPS = [
       { p: 'Equal-weighted, pure out-of-sample (selected columns):' },
       { table: {
         numeric: true,
-        head: ['Group', 'Ann. return', 'Ann. vol', 'Sharpe', 'Max DD'],
+        head: ['Group', 'Ann. return', '[Ann. vol](term:volatility)', '[Sharpe](term:sharpe)', '[Max DD](term:drawdown)'],
         rows: [
           ['Q0 (short)', '−52.9%', '68.8%', '−0.77', '−87.6%'],
           ['Q1', '−52.5%', '69.1%', '−0.76', '−88.8%'],
@@ -296,7 +325,7 @@ export const STOPS = [
           ['Long − short', '44.5%', '28.7%', '1.55', '−23.6%'],
         ],
       } },
-      { p: 'The market-cap-weighted version performs poorly: the alpha sits in small tokens, and its capacity is limited.' },
+      { p: 'The market-cap-weighted version performs poorly: the alpha sits in small tokens, and its capacity is limited. [How to read this table](card:hf-portfolio#3).' },
     ],
     source: `${PAPER}, Table 2 and Section 1`,
   },
@@ -308,7 +337,8 @@ export const STOPS = [
     mark: { accent: ['portfolio', 'config'] },
     detail: { fig: 'fees' },
     blocks: [
-      { p: 'The long-short curve for one-way fees from 0 to 50 basis points. It stays profitable up to 10 bp, is near break-even at 20 bp, and loses at 50 bp.' },
+      { p: 'The [long-short](term:long-short) curve for one-way fees from 0 to 50 [basis points](term:basis-point). It stays profitable up to 10 bp, is near break-even at 20 bp, and loses at 50 bp.' },
+      { p: '[What the costs take](card:hf-portfolio#4), from the [turnover](term:turnover).' },
       { flag: 'Table 3 gives 1.2% to 1.6% a year and Sharpe ratios of 0.46 to 0.57 at 10 to 30 bp, which match neither this figure nor the 44.5% at 5 bp.' },
     ],
     source: `Figure 3 and Table 3 of ${PAPER}`,
@@ -352,7 +382,7 @@ export const CHAPTERS = [...new Set(STOPS.map((s) => s.chapter))];
 // A click on a module goes to the stop that explains it.
 export const OPEN = {
   framework: {
-    round: 'framework', trace: 'agent', agent: 'agent', candidates: 'candidates', mechanical: 'candidates', hypothesis: 'candidates',
+    round: 'round', trace: 'agent', agent: 'agent', candidates: 'candidates', mechanical: 'candidates', hypothesis: 'candidates',
     dsl: 'dsl', engine: 'gate', gate: 'gate', config: 'protocol', data: 'data',
     after: 'combination', hold: 'pools', good: 'pools', ridge: 'combination', portfolio: 'combo',
   },
