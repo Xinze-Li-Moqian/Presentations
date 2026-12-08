@@ -8,4 +8,5 @@ export default {
   topics: ['llm-agents', 'factor-investing', 'crypto'],
   url: 'https://arxiv.org/abs/2604.26747',
   cite: 'From Hypotheses to Factors (2026)',
+  short: 'Preprint, April 2026, in the format of IJCAI 2026. arXiv:2604.26747',
 };

@@ -28,9 +28,11 @@ export default {
 | `topics` | the topics it belongs to: ids of entries of kind Topic | required |
 | `refs` | the references it rests on: ids of entries of kind Reference | |
 | `see` | related entries: ids | |
-| `pages` | the pages of its card: `{ title, blocks }` or `{ title, cols, grid }`, with `source` (components/Blocks.jsx); a block `{ fold: 'Note', blocks }` folds what is not the point of the page | |
+| `pages` | the pages of its card: `{ title, blocks }` or `{ title, cols, grid }`, with `source` (components/Blocks.jsx); a block `{ fold: 'Note', blocks }` folds what is not the point of the page; a block `{ def: 'its name', blocks }` sets a definition apart, as in a paper | |
 | `kicker` | a word over the title of its card | |
 | `code`, `lang`, `source` | a piece of code its window shows, and where it is from | |
+| `example` | an example its window shows under the text, always visible: plain text, set as written (an entry of a log, a line of data); `source` says where it is from | |
+| `formula` | the entry as a formula, in TeX (`'-\\log(\\mathrm{mcap})'`): what `[](formula:id)` shows. Its exact definition is in `short` | |
 
 Three kinds are the axes of the table and have keys of their own:
 
@@ -80,6 +82,7 @@ A link is written where it is used. Nothing links by matching words.
 | Written | Does |
 |---|---|
 | `[words](term:id)` | pointing at the words opens the entry's window; a click pins it |
+| `[](formula:id)` | the entry's own `formula`, typeset, and a term like any other (the entry must have a `formula`). A formula is written once, in its entry, and never retyped on a page |
 | `[words](card:id)`, `[words](card:id#3)` | a click opens the entry's card, at its third page (the entry must have pages) |
 | `[words](https://...)` | opens the page in a new tab |
 | `'card:id'`, `'term:id'` | in a walk's `OPEN`: what a click on a module of a figure opens |

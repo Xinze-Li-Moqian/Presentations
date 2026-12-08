@@ -43,7 +43,8 @@
 }
 
 .p1-bar nav button {
-  padding: 6px 11px;
+  padding: 6px 9px;
+  white-space: nowrap;
 }
 
 .p1-bar nav button:hover {
@@ -200,12 +201,12 @@
 }
 
 .p1-panel pre .tok-keyword {
-  color: #e0434f;
+  color: #c678dd;
 }
 
 .p1-panel pre .tok-def,
 .p1-panel pre .tok-call {
-  color: #fafafa;
+  color: #61afef;
 }
 
 .p1-panel pre .tok-def {
@@ -213,19 +214,19 @@
 }
 
 .p1-panel pre .tok-string {
-  color: #d9ad89;
+  color: #98c379;
 }
 
 .p1-panel pre .tok-field {
-  color: #d99a5b;
+  color: #e06c75;
 }
 
 .p1-panel pre .tok-number {
-  color: #e9cf9b;
+  color: #d19a66;
 }
 
 .p1-panel pre .tok-comment {
-  color: #8a8a8a;
+  color: #9da0a8;
 }
 
 .p1-panel table {

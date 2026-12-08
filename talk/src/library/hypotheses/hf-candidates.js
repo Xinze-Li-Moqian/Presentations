@@ -47,7 +47,7 @@ export default {
           { code: lines(
             'name:        smallcap_range_muted_volume',
             '',
-            'hypothesis:  small tokens with a persistent intraday',
+            'hypothesis:  small coins with a persistent intraday',
             '             range and muted volume shocks earn more',
             '             the next day',
             '',

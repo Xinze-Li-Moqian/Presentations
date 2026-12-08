@@ -2,10 +2,10 @@ import { LIBRARY } from './index.js';
 import { WALKS } from '../talks.js';
 
 // Where each entry of the library is used: computed from the links in the pages of every walk and in the other
-// entries, never stored. A link is [words](term:id) or [words](card:id#n) in any text, or 'card:id' / 'term:id' as
+// entries, never stored. A link is [words](term:id), [](formula:id) or [words](card:id#n) in any text, or 'card:id' / 'term:id' as
 // the target of a module of a figure (a walk's OPEN), or an entry's `refs` and `see`.
 
-const LINK = /\((?:term|card):([\w-]+)/g;
+const LINK = /\((?:term|card|formula):([\w-]+)/g;
 const TARGET = /^(?:term|card):([\w-]+)/;
 
 /** Every string inside a value, however deep. */

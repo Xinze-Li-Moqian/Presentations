@@ -54,9 +54,9 @@ export default {
           } },
         ],
         [
-          { p: 'Read the names: four of the nine best say small, low volume, wide range, with a window of 5 or 20 days. They rank the tokens in nearly the same order.' },
+          { p: 'Read the names: four of the nine best say small, low volume, wide range, with a window of 5 or 20 days. They rank the coins in nearly the same order.' },
           { p: 'Give all four to a regression, and that one mechanism gets four votes. The good pool keeps one or two of them.' },
-          { p: 'One way to measure it: the correlation of two factors\' scores across tokens, day by day.' },
+          { p: 'One way to measure it: the correlation of two factors\' scores across coins, day by day.' },
           { math: tex`\rho_{fg} = \tfrac{1}{T}\sum_t \mathrm{corr}_i\big(s^f_{i,t},\ s^g_{i,t}\big)` },
         ],
       ],

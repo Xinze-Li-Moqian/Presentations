@@ -209,3 +209,503 @@
 .fw-formulas.few .fw-math {
   font-size: 21px;
 }
+
+/* A definition, set apart as in a paper: its name, then what is given and what is defined ({ def } in Blocks.jsx) */
+.fw-def {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-left: 2px solid #c8323f;
+  background: #171717;
+}
+
+.fw-def > :last-child {
+  margin-bottom: 0;
+}
+
+.fw-def .fw-def-name {
+  margin-bottom: 6px;
+}
+
+.fw-def .fw-def-name strong {
+  color: #fafafa;
+}
+
+.fw-def ul {
+  margin-bottom: 8px;
+}
+
+
+/* The steps of a process ({ steps } in Blocks.jsx): in a walk each row is a button that lights its modules */
+.p1-panel table.steps td:first-child,
+.p1-panel table.steps th:first-child {
+  width: 34px;
+  padding-right: 10px;
+}
+
+.p1-panel table.steps.live tbody tr {
+  cursor: pointer;
+}
+
+.p1-panel table.steps.live tbody tr:hover td {
+  background: #1b1b1b;
+}
+
+.p1-panel table.steps .steps-n {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #6a6a6a;
+  border-radius: 50%;
+  background: none;
+  color: #ececec;
+  font: inherit;
+  font-size: 13px;
+  line-height: 22px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.p1-panel table.steps tr.on td {
+  background: #23260f;
+  color: #ffffff;
+}
+
+.p1-panel table.steps tr.on .steps-n {
+  border-color: #c6ff00;
+  background: #c6ff00;
+  color: #111111;
+  font-weight: 700;
+}
+
+/* A choice of factors, one decision per step ({ curate } in Blocks.jsx): the list, and the matrix of correlations */
+.curate {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  grid-template-areas: 'list side' 'flag side';
+  column-gap: 26px;
+  align-items: start;
+}
+
+.curate-list {
+  grid-area: list;
+}
+
+.curate-side {
+  grid-area: side;
+}
+
+.p1-panel .curate-flag {
+  grid-area: flag;
+  margin: 10px 0 0;
+}
+
+.p1-panel table.curate-list {
+  margin: 0;
+}
+
+.p1-panel table.curate-list td {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.p1-panel table.curate-list td code {
+  font-size: 13.5px;
+}
+
+.curate-t {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.curate-bar {
+  display: inline-block;
+  height: 9px;
+  border-radius: 1px;
+  background: #a9cbbc;
+}
+
+.p1-panel table.curate-list tr.now td {
+  background: #23260f;
+  color: #ffffff;
+}
+
+.p1-panel table.curate-list tr.yes .curate-verdict {
+  color: #80dca9;
+  font-weight: 700;
+}
+
+.p1-panel table.curate-list tr.dropped td {
+  color: #7d7d7d;
+}
+
+.p1-panel table.curate-list tr.no .curate-verdict {
+  color: #e0434f;
+  font-weight: 700;
+}
+
+.p1-panel table.curate-list tr.dropped .curate-bar {
+  opacity: 0.35;
+}
+
+.curate-matrix {
+  display: grid;
+  gap: 3px;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.curate-matrix > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 27px;
+  border: 2px solid transparent;
+  border-radius: 2px;
+  color: #ececec;
+  transition: opacity 0.25s, border-color 0.25s;
+}
+
+.curate-matrix .head {
+  color: #a3a3a3;
+  font-weight: 700;
+}
+
+.curate-matrix .head.now {
+  border-color: #c6ff00;
+  color: #ffffff;
+}
+
+.curate-matrix .head.kept {
+  color: #80dca9;
+}
+
+.curate-matrix .head.dropped {
+  color: #5a5a5a;
+  text-decoration: line-through;
+}
+
+.curate-matrix .cell.self {
+  background: #1c1c1c;
+}
+
+.curate-matrix .cell.out {
+  opacity: 0.25;
+}
+
+.curate-matrix .cell.pass {
+  border-color: #80dca9;
+}
+
+.curate-matrix .cell.fail {
+  border-color: #e0434f;
+}
+
+.curate-matrix .cell.near {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.p1-panel .curate-caption {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #cfcfcf;
+}
+
+.p1-panel .curate-note {
+  min-height: 1.5em;
+  margin: 10px 0 2px;
+}
+
+.p1-panel .curate-pool {
+  margin: 0;
+  color: #80dca9;
+  font-weight: 700;
+}
+
+/* The picture of the stop on luck (Luck.jsx): useless factors, each a dot placed by its t */
+.luck svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.luck text {
+  font-family: var(--sans);
+}
+
+.luck .luck-row {
+  font-size: 14px;
+  font-weight: 700;
+  fill: #e6e6e6;
+}
+
+.luck .luck-sub {
+  font-size: 12px;
+  fill: #8f8f8f;
+}
+
+.luck .luck-off {
+  opacity: 0;
+}
+
+.luck .luck-zero {
+  stroke: #333333;
+}
+
+.luck .luck-axis line {
+  stroke: #555555;
+}
+
+.luck .luck-axis text {
+  font-size: 12px;
+  fill: #a3a3a3;
+  text-anchor: middle;
+}
+
+.luck .luck-gate {
+  stroke: #e0434f;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.luck .luck-gate-label {
+  font-size: 13px;
+  fill: #e0434f;
+}
+
+.luck .luck-dot {
+  fill: #6c6c6c;
+}
+
+.luck .luck-dot.pass {
+  fill: #80dca9;
+}
+
+.luck .luck-variant {
+  fill: #111111;
+  stroke: #8a8a8a;
+  stroke-width: 1.4;
+}
+
+.luck .luck-variant.pass {
+  stroke: #80dca9;
+}
+
+.luck .luck-tie {
+  stroke: #80dca9;
+  stroke-opacity: 0.35;
+}
+
+.luck .luck-ring {
+  fill: none;
+  stroke: #c6ff00;
+  stroke-width: 1.8;
+}
+
+.luck .luck-move {
+  stroke: #c6ff00;
+  stroke-opacity: 0.45;
+  stroke-dasharray: 3 3;
+}
+
+.luck .luck-test {
+  fill: #c6ff00;
+}
+
+/* Tables and pictures drawn step by step (StepViews.jsx) */
+.p1-panel .step-note {
+  min-height: 2.84em;
+  margin: 8px 0 0;
+}
+
+.p1-panel .reveal table {
+  margin: 0;
+}
+
+.p1-panel .reveal th.off,
+.p1-panel .reveal td.off {
+  visibility: hidden;
+}
+
+.p1-panel .reveal th.lit,
+.p1-panel .reveal td.lit {
+  background: #23260f;
+  color: #ffffff;
+}
+
+.p1-panel .reveal tr.lit td {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.icplot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.icplot text {
+  font-family: var(--sans);
+}
+
+.icplot .ic-zero {
+  stroke: #3a3a3a;
+}
+
+.icplot .ic-tick text {
+  font-size: 10px;
+  fill: #8f8f8f;
+  text-anchor: middle;
+}
+
+.icplot .ic-tick text.left {
+  text-anchor: end;
+}
+
+.icplot .ic-axis {
+  font-size: 11px;
+  fill: #cfcfcf;
+  text-anchor: end;
+}
+
+.icplot .ic-axis.left {
+  text-anchor: start;
+}
+
+.icplot .ic-mean {
+  stroke: #c6ff00;
+  stroke-opacity: 0.6;
+  stroke-dasharray: 3 3;
+}
+
+.icplot .ic-area {
+  stroke-width: 1;
+}
+
+.icplot .ic-area.agree {
+  fill: rgb(128 220 169 / 0.18);
+  stroke: rgb(128 220 169 / 0.6);
+}
+
+.icplot .ic-area.disagree {
+  fill: rgb(224 67 79 / 0.18);
+  stroke: rgb(224 67 79 / 0.6);
+}
+
+.icplot .ic-point {
+  transition: transform 0.45s ease;
+}
+
+.icplot .ic-point circle {
+  fill: #ffffff;
+}
+
+.icplot .ic-point text {
+  font-size: 11px;
+  fill: #e6e6e6;
+}
+
+.icplot .ic-result {
+  font-size: 14px;
+  font-weight: 700;
+  fill: #c6ff00;
+  text-anchor: end;
+}
+
+.gateplot .gate-grid {
+  display: grid;
+  grid-template-columns: 116px 1fr 1fr 86px;
+  column-gap: 12px;
+  row-gap: 6px;
+  align-items: center;
+}
+
+.gateplot .gate-head {
+  font-size: 13px;
+  color: #a3a3a3;
+}
+
+.gateplot .gate-name {
+  font-size: 16px;
+}
+
+.gateplot svg {
+  display: block;
+  width: 100%;
+  height: 46px;
+}
+
+.gateplot svg.gate-axis {
+  height: 20px;
+}
+
+.gateplot .gate-strip circle {
+  fill: #a9cbbc;
+  fill-opacity: 0.5;
+}
+
+.gateplot .gate-strip.off {
+  visibility: hidden;
+}
+
+.gateplot .gate-zero {
+  stroke: #4a4a4a;
+}
+
+.gateplot .gate-bar {
+  stroke: #e0434f;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.gateplot .gate-mean {
+  fill: #ffffff;
+}
+
+.gateplot .gate-mean.weak {
+  fill: #e0434f;
+}
+
+.gateplot .gate-band line {
+  stroke-width: 2.2;
+}
+
+.gateplot .gate-band.clear line {
+  stroke: #80dca9;
+}
+
+.gateplot .gate-band.touches line {
+  stroke: #e0434f;
+}
+
+.gateplot .gate-axis text {
+  font-family: var(--sans);
+  font-size: 11px;
+  fill: #8f8f8f;
+  text-anchor: middle;
+}
+
+.gateplot .gate-axis text.bar {
+  fill: #e0434f;
+}
+
+.gateplot .gate-verdict {
+  font-weight: 700;
+}
+
+.gateplot .gate-verdict.yes {
+  color: #80dca9;
+}
+
+.gateplot .gate-verdict.no {
+  color: #e0434f;
+}
+
+/* TeX and the mark of punctuation after it, on one line (Rich in Blocks.jsx) */
+.nowrap {
+  white-space: nowrap;
+}

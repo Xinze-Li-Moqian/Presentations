@@ -8,7 +8,7 @@ One site for both talks, built into a single self-contained file: `dist/index.ht
 - **Research library** opens `#/library/everything`. Its search covers every entry and slide, with additional views for papers, topics, organizations and years. [Library guide](LIBRARY.md)
 - `#/talk1/part1`: Part 1, TradingAgents, `#/talk1/part2`: Part 2, Trading-R1, and `#/talk1/part3`: Part 3, FinanceHarness, each as a walk through the figures of its paper: the main figure stays on the page, the modules a stop is about are lit and the rest dimmed, the figure that details them opens under it, and every module is a button that goes to the stop that explains it, or opens a card about it.
 - The last stop of Part 3 sums up the talk.
-- `#/talk2`: Talk 2 (Dec 8), "From Hypotheses to Factors", one paper, as the same kind of walk. The paper has no figure of its method, so the main figure is our drawing of its Sections 3 and 4 (made by `scripts/figures.py`), and the page says so.
+- `#/talk2`: Talk 2 (Dec 8), "From Hypotheses to Factors", one paper, as the same kind of walk. The paper has no figure of its method, so the main figure is our drawing of its Sections 3 and 4 (made by `scripts/figures.py`), and the page says so. On the stop about how a DSL is enforced, and on the stop of later work, a second drawing takes its place: the path of a formula through the code of AlphaAgent (`alphaagent-dsl-flow.svg`, `DSLFLOW` in `scripts/figures.py`).
 - `#/talk3`: Talk 3, "Towards Financial World Modeling", one paper, the same kind of walk. Its Figure 1 is a figure of results, so the main figure is again our drawing, of Sections 3 and 4 and Appendices A and B (`worldmodel-pipeline.svg`, `WORLD` in `scripts/figures.py`).
 
 ## Source
@@ -36,6 +36,8 @@ One site for both talks, built into a single self-contained file: `dist/index.ht
 
     python3 scripts/figures.py   # remake src/figures/dark/ (needs poppler's pdftocairo; Pillow and NumPy for the PNG)
     python3 scripts/langgraph.py # redraw the TradingAgents graph of the card ta-graph, from release v0.1.0
+    python3 scripts/luck.py      # remake the simulation of the stop on luck (Talk 2), src/talk2/luck.js
+    python3 scripts/gate.py      # remake the daily ICs of the stop on the gate (Talk 2), src/talk2/gate.js
     python3 scripts/figures.py --boxes /tmp/boxes   # also draw each figure with its boxes numbered, to name new modules
 
 ## Presenting

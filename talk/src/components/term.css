@@ -17,6 +17,28 @@
   text-decoration: underline solid 1px #d99a5b;
 }
 
+/* a term that is a formula ([](formula:id), or a link whose words hold TeX): KaTeX sets its boxes inline-block,
+   which a text decoration does not cross, so the same line is drawn as a border under the whole formula */
+.term.formula,
+.term:has(.katex) {
+  text-decoration: none;
+  border-bottom: 1px dotted #c8323f;
+  padding-bottom: 0.1em;
+}
+
+.term.formula:hover,
+.term.formula.open,
+.term:has(.katex):hover,
+.term.open:has(.katex) {
+  border-bottom-style: solid;
+}
+
+.term.formula.pinned,
+.term.pinned:has(.katex) {
+  text-decoration: none;
+  border-bottom: 1px solid #d99a5b;
+}
+
 .term-pop {
   visibility: hidden; /* until it has been measured and placed */
   width: 340px;
@@ -54,6 +76,12 @@
   width: 640px;
 }
 
+/* an example under the text: as wide as its lines need, and tall enough to be read without scrolling */
+.term-pop:has(.term-example) {
+  width: 600px;
+  max-height: 92%;
+}
+
 @keyframes term-in {
   from {
     opacity: 0;
@@ -73,6 +101,7 @@
   flex: 1;
   min-width: 0;
   padding-top: 5px;
+  overflow-wrap: anywhere; /* a name with no spaces, such as a factor of a paper */
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -139,12 +168,12 @@
 }
 
 .term-pop pre .tok-keyword {
-  color: #e0434f;
+  color: #c678dd;
 }
 
 .term-pop pre .tok-def,
 .term-pop pre .tok-call {
-  color: #fafafa;
+  color: #61afef;
 }
 
 .term-pop pre .tok-def {
@@ -152,19 +181,19 @@
 }
 
 .term-pop pre .tok-string {
-  color: #d9ad89;
+  color: #98c379;
 }
 
 .term-pop pre .tok-field {
-  color: #d99a5b;
+  color: #e06c75;
 }
 
 .term-pop pre .tok-number {
-  color: #e9cf9b;
+  color: #d19a66;
 }
 
 .term-pop pre .tok-comment {
-  color: #8a8a8a;
+  color: #9da0a8;
 }
 
 .term-pop .term-source {

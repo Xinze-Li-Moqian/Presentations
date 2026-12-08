@@ -18,11 +18,11 @@ export default {
       title: '1. Ridge: one score from the good pool',
       cols: [
         [
-          { p: 'First, each factor is turned into a [z-score](term:z-score) across the tokens of each day, so that all have the same scale:' },
+          { p: 'First, each factor is turned into a [z-score](term:z-score) across the coins of each day, so that all have the same scale:' },
           { math: tex`z^{f}_{i,t} = \frac{s^{f}_{i,t} - \mu^{f}_t}{\sigma^{f}_t} \qquad S_{i,t} = \big[z^{1}_{i,t}, \ldots, z^{q}_{i,t}\big]` },
-          { p: 'Then one regression of next-day returns on the $q$ factors, over every token-day of 2020–2022:' },
+          { p: 'Then one regression of next-day returns on the $q$ factors, over every coin-day of 2020–2022:' },
           { math: tex`\hat\beta = \arg\min_\beta \sum_{(i,t) \in \mathcal{T}_{\text{train}}} \big(r_{i,t+1:t+2} - S_{i,t}\,\beta\big)^2 + \lambda\,\lVert\beta\rVert_2^2` },
-          { p: 'The combined score of a token is $S_{i,t}\\hat\\beta$, a weighted sum of its factor scores. $\\hat\\beta$ is fixed after 2022 and used unchanged on 2023 and 2024–2026.' },
+          { p: 'The combined score of a coin is $S_{i,t}\\hat\\beta$, a weighted sum of its factor scores. $\\hat\\beta$ is fixed after 2022 and used unchanged on 2023 and 2024–2026.' },
         ],
         [
           { h: 'Why ridge' },
@@ -41,22 +41,22 @@ export default {
       cols: [
         [
           { ul: [
-            'Each day, sort the tokens by the combined score and cut them into five groups of equal size: Q0 the lowest scores, Q4 the highest.',
-            'Each group is a portfolio, held for one day: equal-weighted (each token the same amount) or market-cap-weighted (each token in proportion to its size).',
+            'Each day, sort the coins by the combined score and cut them into five groups of equal size: Q0 the lowest scores, Q4 the highest.',
+            'Each group is a portfolio, held for one day: equal-weighted (each coin the same amount) or market-cap-weighted (each coin in proportion to its size).',
             'Long-short: buy Q4, short Q0, the same amount each. Its return is the return of Q4 minus that of Q0.',
           ] },
           { math: tex`r^{LS}_{t} = \bar r^{\,Q4}_{t+1:t+2} - \bar r^{\,Q0}_{t+1:t+2}` },
         ],
         [
-          { h: 'On the five tokens' },
-          { p: 'With five tokens each [quintile](term:quintile-portfolio) is one token. If the combined score ordered them as the [recipe](card:hf-dsl#3) did, Q4 is E (+0.9%) and Q0 is A (−1.2%):' },
+          { h: 'On the five coins' },
+          { p: 'With five coins each [quintile](term:quintile-portfolio) is one coin. If the combined score ordered them as the [recipe](card:hf-dsl#3) did, Q4 is E (+0.9%) and Q0 is A (−1.2%):' },
           { math: tex`r^{LS} = 0.9\% - (-1.2\%) = 2.1\%` },
-          { p: 'Had every token returned 3% less that day, the spread would be the same: it measures the ranking, not the market.' },
+          { p: 'Had every coin returned 3% less that day, the spread would be the same: it measures the ranking, not the market.' },
           { p: 'If the score works, the five curves are in order, Q4 on top. That is what Figure 2 tests.' },
         ],
       ],
       grid: '1.1fr 1fr',
-      source: `${PAPER}, Sections 4.6 and 5.1; the five tokens are those of the DSL card`,
+      source: `${PAPER}, Sections 4.6 and 5.1; the five coins are those of the DSL card`,
     },
     {
       title: '3. How to read Table 2',
@@ -76,11 +76,11 @@ export default {
         ],
         [
           { ul: [
-            'Every quintile loses money: small tokens as a whole fell over 2024–2026.',
+            'Every quintile loses money: small coins as a whole fell over 2024–2026.',
             'The order holds: the higher the score, the smaller the loss. The ranking works.',
             'The profit comes from the short side: Q0 falls 53% a year, Q4 only 10%.',
-            'Shorting small tokens means borrowing them, which is often expensive or impossible. The table charges a trading fee, not a borrowing fee.',
-            'Market-cap-weighted, the strategy does poorly: the effect lives in the smallest tokens.',
+            'Shorting small coins means borrowing them, which is often expensive or impossible. The table charges a trading fee, not a borrowing fee.',
+            'Market-cap-weighted, the strategy does poorly: the effect lives in the smallest coins.',
           ] },
         ],
       ],
@@ -107,7 +107,7 @@ export default {
         [
           { p: '[Turnover](term:turnover) 0.368: about a third of the long-short portfolio changes each day. If that is the turnover of each leg, both legs trade it, and the cost doubles (right column).' },
           { p: 'With that reading, about 58% a year before costs, 44.5% after 5 bp, and near nothing after 20 bp: what Figure 3 shows, profitable to 10 bp, near break-even at 20 bp, lost at 50 bp.' },
-          { p: 'A daily strategy on small tokens lives or dies by its costs. Many small tokens trade at spreads well above 20 bp.' },
+          { p: 'A daily strategy on small coins lives or dies by its costs. Many small coins trade at spreads well above 20 bp.' },
           { flag: 'Our arithmetic, from the turnover of Table 2; the paper does not define turnover, and Table 3 gives numbers that fit neither reading.' },
         ],
       ],

@@ -39,7 +39,7 @@ export const TALKS = [
     walks: [
       {
         route: '#/talk2', name: 'From Hypotheses to Factors', paper: 'hypotheses-to-factors-2026', content: talk2,
-        question: 'How well does a long–short portfolio built from these signals perform on later market data after trading costs?',
+        question: 'How can a language model search for trading signals without being able to bend the rules that judge them?',
       },
     ],
   },

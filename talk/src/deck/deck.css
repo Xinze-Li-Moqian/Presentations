@@ -269,32 +269,63 @@ body {
 }
 
 .slide pre .tok-keyword {
-  color: #e0434f;
+  color: #c678dd;
 }
 
 .slide pre .tok-def {
-  color: #fafafa;
+  color: #61afef;
   font-weight: 600;
 }
 
 .slide pre .tok-call {
-  color: #fafafa;
+  color: #61afef;
 }
 
 .slide pre .tok-string {
-  color: #d9ad89;
+  color: #98c379;
 }
 
 .slide pre .tok-field {
-  color: #d99a5b;
+  color: #e06c75;
 }
 
 .slide pre .tok-number {
-  color: #e9cf9b;
+  color: #d19a66;
 }
 
 .slide pre .tok-comment {
-  color: #8a8a8a;
+  color: #9da0a8;
+}
+
+/* in Python, a comment that says how the line above ended: "# ✓ ..." passed, "# ✗ ..." refused (Code.jsx).
+   Not scoped to .slide: the same in a panel, a card and the window of a term. */
+code.language-python .tok-pass {
+  color: #80dca9;
+}
+
+code.language-python .tok-fail {
+  color: #e0434f;
+}
+
+/* Lean, in the colours of the Lean FRO's own slides on a dark ground (lean-lang.org/presentations): keywords purple
+   and bold, constants blue, local variables teal, comments grey and italic; literals keep the colour of the text.
+   Not scoped to .slide: the same in a panel, a card and the window of a term. */
+code.language-lean .lean-keyword {
+  color: #c678dd;
+  font-weight: 700;
+}
+
+code.language-lean .lean-const {
+  color: #61afef;
+}
+
+code.language-lean .lean-var {
+  color: #56d4c0;
+}
+
+code.language-lean .lean-comment {
+  color: #9da0a8;
+  font-style: italic;
 }
 
 .slide .katex-display {

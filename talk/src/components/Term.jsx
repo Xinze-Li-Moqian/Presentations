@@ -21,7 +21,8 @@ import './term.css';
  * like any other text ($TeX$, `code`, [a card](card:sharpe), [another term](term:return), [a page](https://...) elsewhere,
  * opened in a new tab: where to read more). An entry can also show
  * a piece of source code under its text: `code` (and `lang`, Python unless said), with `source`, a line that says
- * where it is from; its window is wider.
+ * where it is from; its window is wider. Or an example under its text, always shown: `example`, plain text set as
+ * written (an entry of a log, a line of data), with `source` as well.
  *
  * Using it: the mouse over the word opens its window, and the window stays while the mouse is on the word, on
  * the window, or on a window opened from it. A click on the word pins the window (for a talk: it stays while the
@@ -77,7 +78,7 @@ const Depth = createContext(0); // how many windows this word is inside
  * the window (a word, a shape), `open` and `pinned`, and `window`, to draw next to that element. With `byPointer`
  * the window opens where the mouse is and not under the whole element: for a long shape, such as an edge.
  */
-function useWindow(entry, Rich, byPointer = false) {
+function useWindow(entry, Rich, byPointer = false, codeOpen = false) {
   const depth = useContext(Depth);
   const [open, setOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
@@ -227,8 +228,16 @@ function useWindow(entry, Rich, byPointer = false) {
                   <Rich text={text} />
                 </p>
               ))}
+              {entry.example && (
+                <>
+                  <pre className="term-example">
+                    <code className="language-text">{entry.example}</code>
+                  </pre>
+                  {entry.source && !entry.code && <span className="term-source">{entry.source}</span>}
+                </>
+              )}
               {entry.code && (
-                <Fold label="Code">
+                <Fold label="Code" open={codeOpen}>
                   <pre>
                     <Code className={`language-${entry.lang ?? 'python'}`}>{entry.code}</Code>
                   </pre>
@@ -249,17 +258,20 @@ const state = (name, { open, pinned }) => `${name}${open ? ' open' : ''}${pinned
 /**
  * Words that open a term: <TermLink term="drawdown" Rich={Rich}>drawdown</TermLink>. In the text of a block,
  * [drawdown](term:drawdown) does the same. `Rich` is what draws the text of the window (Blocks.jsx gives its own).
+ * With `formula`, the words are a formula ([](formula:id) in a text: the entry's own `formula`), and the line under
+ * it is drawn as a border (term.css). With `code`, the words are a name in a block of code (a block with `terms`),
+ * and the window opens with the code of the entry shown: the body of a function, under its name.
  */
-export function TermLink({ term, children, Rich }) {
+export function TermLink({ term, children, Rich, formula = false, code = false }) {
   const entry = TERMS[term] && { ...TERMS[term], id: term, used: usedInWalks(term) };
-  const win = useWindow(entry, Rich);
+  const win = useWindow(entry, Rich, false, code);
   if (!entry) {
     if (import.meta.env.DEV) console.warn(`A link to the term "${term}", which does not exist (src/library/).`);
     return children;
   }
   return (
     <>
-      <span className={state('term', win)} data-term={term} {...win.bind}>
+      <span className={state(formula ? 'term formula' : 'term', win)} data-term={term} {...win.bind}>
         {children}
       </span>
       {win.window}
@@ -333,8 +345,8 @@ export function Sources({ refs, className }) {
 }
 
 /** Material that is not the entry's own text: folded under its label, and drawn only once it is opened. */
-export function Fold({ label, children }) {
-  const [open, setOpen] = useState(false);
+export function Fold({ label, children, open: initially = false }) {
+  const [open, setOpen] = useState(initially);
   return (
     <details className="fold" open={open} onToggle={(e) => e.target === e.currentTarget && setOpen(e.currentTarget.open)}>
       <summary>

@@ -1,6 +1,6 @@
 // Card: the evaluation engine and the gate of "From Hypotheses to Factors": the timing of the target, the IC of
 // one day, the four metrics over the training window, and the gate (linked from Talk 2: the stop on the engine
-// and the gate). The five tokens are those of the card hf-dsl; their returns and the eight daily ICs are made
+// and the gate). The five coins are those of the card hf-dsl; their returns and the eight daily ICs are made
 // up, the arithmetic exact.
 
 const lines = (...l) => l.join('\n');
@@ -47,7 +47,7 @@ export default {
         [
           { table: {
             numeric: true,
-            head: ['Token', 'Score $s_{i,t}$', 'Return $r_{i,t+1:t+2}$'],
+            head: ['Coin', 'Score $s_{i,t}$', 'Return $r_{i,t+1:t+2}$'],
             rows: [
               ['A', '0.2', '−1.2%'],
               ['B', '0.4', '+0.4%'],
@@ -59,9 +59,9 @@ export default {
           { math: tex`\mathrm{IC}_t = \mathrm{corr}_{i \in \mathcal{I}_t}\big(s_{i,t},\ r_{i,t+1:t+2}\big) = 0.76` },
         ],
         [
-          { p: 'The scores of [the DSL card](card:hf-dsl#3), and what the five tokens then returned. The [IC](term:ic) is the Pearson correlation of the two columns, across the tokens of one day.' },
-          { p: 'It asks one thing: do higher scores come before higher returns? It ignores the level of the market. If every token fell 5%, the IC would be the same.' },
-          { p: 'On five tokens one day says little. Over thousands of tokens, a factor with an IC of a few hundredths on average is already a good one.' },
+          { p: 'The scores of [the DSL card](card:hf-dsl#3), and what the five coins then returned. The [IC](term:ic) is the Pearson correlation of the two columns, across the coins of one day.' },
+          { p: 'It asks one thing: do higher scores come before higher returns? It ignores the level of the market. If every coin fell 5%, the IC would be the same.' },
+          { p: 'On five coins one day says little. Over thousands of coins, a factor with an IC of a few hundredths on average is already a good one.' },
         ],
       ],
       grid: '1fr 1.1fr',
@@ -82,7 +82,7 @@ export default {
               ['Mean IC', 'how strong the ranking is, on average'],
               ['IC [$t$-statistic](term:t-statistic)', 'how steady it is: the mean against its noise'],
               ['Long-short Sharpe', 'the [Sharpe ratio](term:sharpe) of buying the top of the ranking and shorting the bottom, each day'],
-              ['Coverage', 'the share of token-days with a score: a 10-day mean has none for a token\'s first days'],
+              ['Coverage', 'the share of coin-days with a score: a 10-day mean has none for a coin\'s first days'],
             ],
           } },
         ],

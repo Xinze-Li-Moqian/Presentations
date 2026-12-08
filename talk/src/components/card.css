@@ -241,12 +241,12 @@
 
 /* Python, coloured as in the panels */
 .card-page pre .tok-keyword {
-  color: #e0434f;
+  color: #c678dd;
 }
 
 .card-page pre .tok-def,
 .card-page pre .tok-call {
-  color: #fafafa;
+  color: #61afef;
 }
 
 .card-page pre .tok-def {
@@ -254,19 +254,19 @@
 }
 
 .card-page pre .tok-string {
-  color: #d9ad89;
+  color: #98c379;
 }
 
 .card-page pre .tok-field {
-  color: #d99a5b;
+  color: #e06c75;
 }
 
 .card-page pre .tok-number {
-  color: #e9cf9b;
+  color: #d19a66;
 }
 
 .card-page pre .tok-comment {
-  color: #8a8a8a;
+  color: #9da0a8;
 }
 
 /* text that is not code (a report): wrapped, a little smaller */

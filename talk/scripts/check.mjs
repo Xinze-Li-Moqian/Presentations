@@ -21,7 +21,7 @@ try {
     Paper: { required: ['kind', 'label', 'title', 'year', 'url', 'topics'], allowed: ['authors', 'org', 'cite', 'short'] },
     Organization: { required: ['kind', 'label', 'short', 'type', 'url'], allowed: [] },
     Topic: { required: ['kind', 'label', 'short'], allowed: [] },
-    other: { required: ['kind', 'label', 'short', 'topics'], allowed: ['refs', 'see', 'kicker', 'pages', 'code', 'lang', 'source'] },
+    other: { required: ['kind', 'label', 'short', 'topics'], allowed: ['refs', 'see', 'kicker', 'pages', 'code', 'lang', 'source', 'formula', 'example'] },
   };
   const TYPES = ['University', 'Lab', 'Company', 'Regulator'];
   const is = (id, kind) => LIBRARY[id]?.kind === kind;
@@ -50,11 +50,12 @@ try {
   }
 
   // 2. Every link, in every walk and every entry, leads somewhere.
-  const LINK = /\((term|card):([\w-]+)(?:#(\d+))?\)/g;
+  const LINK = /\((term|card|formula):([\w-]+)(?:#(\d+))?\)/g;
   const TARGET = /^(term|card):([\w-]+)(?:#(\d+))?$/;
   const checkLink = (where, kind, id, page) => {
     const e = LIBRARY[id];
     if (!e || e.kind === 'Reference') return errors.push(`${where}: ${kind}:${id} is not an entry of the library`);
+    if (kind === 'formula' && !e.formula) return errors.push(`${where}: formula:${id} has no formula (give the entry one, or link it as term:${id})`);
     if (kind === 'card' && !e.pages) return errors.push(`${where}: card:${id} has no pages (link it as term:${id})`);
     if (kind === 'card' && page && Number(page) > e.pages.length) errors.push(`${where}: card:${id}#${page}, but it has ${e.pages.length} pages`);
   };

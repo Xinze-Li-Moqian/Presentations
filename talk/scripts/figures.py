@@ -448,10 +448,11 @@ def framework(name=FRAMEWORK, F_BOXES=F_BOXES, F_GROUPS=F_GROUPS, F_ARROWS=F_ARR
     """A figure we draw from the text of a paper that has none of its method: boxes, groups and arrows."""
     font = 'font-family="Manuscript CM, Times New Roman, serif"'
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}pt" height="{H}pt" viewBox="0 0 {W} {H}">', FONT_FACES]
-    for x0, y0, x1, y1, label in F_GROUPS.values():
+    for x0, y0, x1, y1, label, *side in F_GROUPS.values():
         out.append(f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" rx="10" fill="none" stroke="{LINE}" stroke-opacity="0.55" stroke-dasharray="4 3"/>')
-        if label:  # over the top left corner, or (for the lower group, which a link comes into on the left) the right
-            right = y0 > H / 2
+        if label:  # over the top left corner, or (for the lower group, which a link comes into on the left) the right;
+            # a sixth value, 'left' or 'right', says which when a link comes in on the other side
+            right = side[0] == 'right' if side else y0 > H / 2
             out.append(f'<text x="{x1 - 14 if right else x0 + 14}" y="{y0 - 8}" {font} font-size="13" fill="{SUB}" letter-spacing="0.6" text-anchor="{"end" if right else "start"}">{label}</text>')
     arrows = []
     for pts, caption, at, dashed in F_ARROWS:
@@ -487,12 +488,48 @@ def framework(name=FRAMEWORK, F_BOXES=F_BOXES, F_GROUPS=F_GROUPS, F_ARROWS=F_ARR
         else:
             out.append(f'<text x="{cx}" y="{y0 + h / 2 + 4}" {font} font-size="11.5" font-weight="600" fill="{INK}" text-anchor="middle">{title}</text>')
         regions[rid] = [x0, y0, x1 - x0, h]
-    for rid, (x0, y0, x1, y1, _) in F_GROUPS.items():
+    for rid, (x0, y0, x1, y1, *_) in F_GROUPS.items():
         regions[rid] = [x0, y0, x1 - x0, y1 - y0]
     out.append('</svg>')
     (OUT / f'{name}.svg').write_text('\n'.join(out))
     return {'size': [W, H], 'regions': regions, 'arrows': arrows}
 
+
+# Talk 2 again: how a DSL keeps a language model to a list of operators. From Hypotheses to Factors publishes no
+# code, so this is drawn from the code of another system, AlphaAgent (github.com/RndmVariableQ/AlphaAgent,
+# alphaagent/dsl/: registry.py, catalog.py, core/parser.py, eval.py, read in December 2026): one list of operators
+# is printed into the prompt and is what the engine runs a formula with; the text of the agent goes through a
+# grammar, then its names are looked up, and only then is it run.
+DSLFLOW = 'alphaagent-dsl-flow'
+D_BOXES = {
+    'registry': (30, 55, 230, 125, 'Operator registry', 'every operator the engine has: TS_MEAN, TS_STD, RANK, ...', 'green'),
+    'catalog': (270, 55, 450, 125, 'Catalog', 'the same list, printed into the prompt', 'dark'),
+    'agent': (490, 55, 670, 125, 'LLM agent', 'writes a factor with what the catalog lists', 'olive'),
+    'text': (710, 55, 970, 125, 'A formula, as text', 'SUBTRACT($adj_close, TS_MEAN($adj_close, 20))', 'olive'),
+    'grammar': (760, 330, 970, 400, 'Grammar', 'columns, numbers and calls of operators; anything else does not parse', 'green'),
+    'names': (530, 330, 720, 400, 'Names', 'each name is looked up in the registry', 'green'),
+    'run': (300, 330, 490, 400, 'Run', 'by the code of the operators, written once in the engine', 'green'),
+    'scores': (30, 330, 260, 400, 'Scores', 'one number per stock per day', 'navy'),
+    'no-parse': (760, 422, 970, 452, 'Refused: it does not parse', '', 'dark'),
+    'no-name': (530, 422, 720, 452, 'Refused: undefined name', '', 'dark'),
+}
+D_GROUPS = {
+    'told': (255, 30, 985, 140, 'What the AI is told, and what it writes'),
+    'engine-side': (12, 305, 985, 462, 'What the engine does with the text', 'left'),
+}
+D_ARROWS = [
+    ([(230, 90), (270, 90)], '', None, False),
+    ([(450, 90), (490, 90)], '', None, False),
+    ([(670, 90), (710, 90)], '', None, False),
+    ([(865, 125), (865, 330)], 'the text of the agent', (873, 232), False),
+    ([(760, 365), (720, 365)], '', None, False),
+    ([(530, 365), (490, 365)], '', None, False),
+    ([(300, 365), (260, 365)], '', None, False),
+    ([(130, 125), (130, 230), (625, 230), (625, 330)], 'the only names that exist', (150, 224), False),
+    ([(395, 230), (395, 330)], '', None, False),
+    ([(865, 400), (865, 422)], '', None, False),
+    ([(625, 400), (625, 422)], '', None, False),
+]
 
 # Talk 3: Towards Financial World Modeling. The paper's Figure 1 is a figure of results, so the pipeline is
 # drawn from Sections 3 and 4 and Appendices A and B.
@@ -564,6 +601,8 @@ def main():
     }
     regions[FRAMEWORK] = framework()
     regions[WORLD] = framework(WORLD, W_BOXES, W_GROUPS, W_ARROWS)
+    regions[DSLFLOW] = framework(DSLFLOW, D_BOXES, D_GROUPS, D_ARROWS)
+    print(f'{DSLFLOW}: src/figures/dark/{DSLFLOW}.svg  drawn from the code of AlphaAgent')
     print(f'{WORLD}: src/figures/dark/{WORLD}.svg  drawn from the text of the paper')
     print(f'{FRAMEWORK}: src/figures/dark/{FRAMEWORK}.svg  drawn from the text of the paper')
     regions[JOINED] = join('trading-r1-fig2a-thesis-sampling', 'trading-r1-fig2b-reasoning-distillation', regions)

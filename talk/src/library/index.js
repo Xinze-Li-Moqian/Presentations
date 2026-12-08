@@ -10,6 +10,7 @@
 //     kicker: 'Background',                // optional, over the title of the card
 //     pages: [{ title, blocks | cols, grid?, source? }, ...],   // optional: the pages of its card
 //     code, lang, source,                  // optional: a piece of code its window shows
+//     example,                             // optional: an example its window shows, as plain text (with source)
 //   };
 //
 // The file name is the id, unique across the folders; the folders only group files. No list of entries is kept:
@@ -54,7 +55,8 @@ function textOf(e) {
   return paragraphs(e.short);
 }
 
-/** Every entry but the references, as a window shows it: { title, kind, text, refs, card, code, lang, source }. Its
+/** Every entry but the references, as a window shows it: { title, kind, text, refs, card, code, lang, source, formula, example }
+ *  (`formula`: the entry as a formula, in TeX, which [](formula:id) shows). Its
  *  references come as { label, title, url }; `card` is its id when it has pages. */
 export const TERMS = Object.fromEntries(
   Object.entries(LIBRARY)
@@ -70,6 +72,8 @@ export const TERMS = Object.fromEntries(
         code: e.code,
         lang: e.lang,
         source: e.source,
+        formula: e.formula,
+        example: e.example,
       },
     ]),
 );

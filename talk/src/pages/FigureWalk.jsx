@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Block, Formula, Rich } from '../components/Blocks.jsx';
+import { Block, Formula, Rich, StepContext, stepsOf } from '../components/Blocks.jsx';
 import { CardProvider, useCard } from '../components/Card.jsx';
 import { landing } from '../components/landing.js';
 import { TermSpot } from '../components/Term.jsx';
@@ -14,9 +14,10 @@ import REGIONS from '../figures/dark/regions.json';
 //
 // `content` is { FIGURES, MAIN, STOPS, CHAPTERS, OPEN } (see part2/content.js):
 //   FIGURES  id -> { src, name (its entry in regions.json), alt }
-//   MAIN     the id of the figure that is always on the page
+//   MAIN     the id of the figure that is always on the page (a stop can put another in its place: `main`)
 //   OPEN     figure id -> region id -> the stop a click on that module goes to
-// A stop is { id, chapter, title, layout, mark, detail, blocks | cols + grid, source }:
+// A stop is { id, chapter, title, layout, main, mark, detail, blocks | cols + grid, source }:
+//   main     the id of a figure that takes the place of the main one on this stop; `mark` then names its modules
 //   layout   'bottom': the figure over a panel; 'side': a panel on the left, the figures on the right;
 //            'detail': a short panel and the main figure side by side, the detail figure across the page under them
 //   mark     the modules of the main figure to light: a list of region ids (in the colour `tone`), or
@@ -24,6 +25,10 @@ import REGIONS from '../figures/dark/regions.json';
 //   detail   { fig, mark, tone }: the figure that opens under the main one, and the modules of it to light;
 //            or { math: [{ label, tex, wide }] }: formulas that open there instead, two to a row (a wide one alone)
 // A block of the panel can also be { math } (TeX).
+// A block { steps: [{ who, what, mark }] } makes the stop a small walk of its own: the arrow keys light its steps one
+// after the other (the modules each `mark` names) before they turn the page, and a click on a step lights it.
+// A step can name modules as `quiet`: lit, without the arrows that point into them.
+// Any block that has steps of its own does the same (stepsOf in Blocks.jsx: a { curate } block, one step per decision).
 // A link in the text, [words](card:id), opens the card of an entry of src/library/ over the page (components/Card.jsx); CARDS
 // (optional) adds cards that only this walk uses.
 // A mark can also name a line of a figure (its `paths` in regions.json), which is lit along its length.
@@ -69,7 +74,7 @@ function fit(area, aspect, middle = false) {
  * going to a stop: its target is then written as in a link, 'card:ta-risk' or 'card:ta-risk#2' for its second page.
  * With 'term:execution' it explains itself instead, in the small window of that term (components/Term.jsx).
  */
-function Figure({ fig, box, marks, open, onOpen, picked }) {
+function Figure({ fig, box, marks, open, onOpen, picked, quiet = [] }) {
   const card = useCard();
   const press = (id) => {
     const link = /^card:([\w-]+)(?:#(\d+))?$/.exec(open[id]);
@@ -97,6 +102,7 @@ function Figure({ fig, box, marks, open, onOpen, picked }) {
     });
     // or when it points into a lit module: what feeds the step a stop is about
     const into = lit.find(([id]) => {
+      if (quiet.includes(id)) return false; // lit, but what feeds it is not the point (a step that reads from it)
       const [x, y, w, h] = regions[id];
       return (arrow.heads ?? []).some(([hx, hy]) => hx >= x - near && hx <= x + w + near && hy >= y - near && hy <= y + h + near);
     });
@@ -226,13 +232,20 @@ export function FigureWalk({ content, route, title, start = 0, onLeave }) {
     return () => window.removeEventListener('walk-land', land);
   }, [land]);
   const stop = STOPS[index];
+  const mainId = stop.main ?? MAIN; // the figure in the main place on this stop
   const detail = stop.detail?.fig ? FIGURES[stop.detail.fig] : null;
   const formulas = stop.detail?.math ?? null;
 
   // the module last clicked, { fig, id, index }: lit on the stop the click went to, until the walk moves on
   const [picked, setPicked] = useState(null);
+  // the steps of this stop, if it has a block { steps }, and the one that is lit: { index, n }, or the whole stop
+  const steps = (stop.blocks ?? stop.cols.flat()).map(stepsOf).find(Boolean) ?? null;
+  const [stepAt, setStepAt] = useState(null);
+  const step = steps && stepAt?.index === index && stepAt.n < steps.length ? stepAt.n : null;
+  const pickStep = useCallback((n) => setStepAt((at) => (at?.index === index && at.n === n ? null : { index, n })), [index]);
   const go = useCallback((n) => {
     setPicked(null);
+    setStepAt(null);
     setIndex(Math.min(Math.max(n, 0), LAST));
   }, [LAST]);
   const openFrom = (fig) => (target, region) => {
@@ -254,7 +267,7 @@ export function FigureWalk({ content, route, title, start = 0, onLeave }) {
     if (import.meta.env.DEV && over() > 1) console.warn(`${title}, stop ${index + 1}: ${over()}px too big, even at 80%. Shorten it.`);
     const p = { x: panel.offsetLeft, y: panel.offsetTop, w: panel.offsetWidth, h: panel.offsetHeight };
     const aspectOf = (fig) => REGIONS[fig.name].size[0] / REGIONS[fig.name].size[1];
-    const main = aspectOf(FIGURES[MAIN]);
+    const main = aspectOf(FIGURES[mainId]);
     const top = BAR + 10;
     let mainBox;
     let detailBox = null;
@@ -283,7 +296,7 @@ export function FigureWalk({ content, route, title, start = 0, onLeave }) {
     if (stop.layout === 'side' && !detail) mainBox.y = top + (HEIGHT - EDGE - top - mainBox.h) / 3;
     setBoxes({ main: mainBox, detail: detailBox });
     window.history.replaceState(null, '', `${route}/${index + 1}`);
-  }, [index, stop, detail, formulas, FIGURES, MAIN, route, title, fontsReady]);
+  }, [index, stop, detail, formulas, FIGURES, mainId, route, title, fontsReady]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -303,7 +316,8 @@ export function FigureWalk({ content, route, title, start = 0, onLeave }) {
         case ' ':
         case 'Enter':
           e.preventDefault();
-          if (index === LAST) onLeave?.(1);
+          if (steps && (step ?? -1) < steps.length - 1) setStepAt({ index, n: (step ?? -1) + 1 }); // the next step of this stop
+          else if (index === LAST) onLeave?.(1);
           else go(index + 1);
           break;
         case 'ArrowLeft':
@@ -311,7 +325,8 @@ export function FigureWalk({ content, route, title, start = 0, onLeave }) {
         case 'PageUp':
         case 'Backspace':
           e.preventDefault();
-          if (index === 0) onLeave?.(-1);
+          if (step !== null) setStepAt(step > 0 ? { index, n: step - 1 } : null); // the step before, then the whole stop
+          else if (index === 0) onLeave?.(-1);
           else go(index - 1);
           break;
         case 'Home':
@@ -329,7 +344,7 @@ export function FigureWalk({ content, route, title, start = 0, onLeave }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [index, zoomed, go, onLeave, LAST]);
+  }, [index, zoomed, go, onLeave, LAST, steps, step]);
 
   // Blur after a click so that the arrow keys keep working.
   const press = (action) => (e) => {
@@ -344,7 +359,7 @@ export function FigureWalk({ content, route, title, start = 0, onLeave }) {
       <CardProvider cards={CARDS} resetKey={index}>
       {boxes && (
         <>
-          <Figure fig={FIGURES[MAIN]} box={boxes.main} marks={marksOf(stop.mark, stop.tone)} open={OPEN[MAIN]} onOpen={openFrom(MAIN)} picked={pickedOn(MAIN)} />
+          <Figure key={mainId} fig={FIGURES[mainId]} box={boxes.main} marks={step !== null && steps[step].mark ? marksOf(steps[step].mark, stop.tone) : marksOf(stop.mark, stop.tone)} quiet={step !== null ? steps[step].quiet : undefined} open={OPEN[mainId]} onOpen={openFrom(mainId)} picked={pickedOn(mainId)} />
           {detail && boxes.detail && (
             <Figure
               key={stop.detail.fig}
@@ -414,13 +429,15 @@ export function FigureWalk({ content, route, title, start = 0, onLeave }) {
           className="p1-body"
           style={stop.layout === 'bottom' && stop.cols ? { display: 'grid', gridTemplateColumns: stop.grid } : undefined}
         >
-          {columns.map((blocks, c) => (
-            <div key={c} className="p1-col">
-              {blocks.map((block, i) => (
-                <Block key={i} block={block} onZoom={setZoomed} />
-              ))}
-            </div>
-          ))}
+          <StepContext.Provider value={steps ? { step, pick: pickStep } : null}>
+            {columns.map((blocks, c) => (
+              <div key={c} className="p1-col">
+                {blocks.map((block, i) => (
+                  <Block key={i} block={block} onZoom={setZoomed} />
+                ))}
+              </div>
+            ))}
+          </StepContext.Provider>
         </div>
         <div className="p1-source">{stop.source && <Rich text={stop.source} />}</div>
       </div>
